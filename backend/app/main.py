@@ -1,9 +1,45 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="Event Ticket Booking API", version="0.1.0")
+import app.models  # noqa: F401 - ensure ORM models are registered on Base.metadata
+from app.core.config import get_settings
+from app.core.database import Base, build_engine, create_session_factory
+from app.core.seed import seed_admin
+from app.routers.auth import router as auth_router
 
 
-@app.get("/health")
-def health_check() -> dict[str, str]:
-    """Return service health status."""
-    return {"status": "ok"}
+def create_app(database_url: str | None = None) -> FastAPI:
+    """Application factory configuring database lifecycle and API routers."""
+    resolved_db_url = database_url or get_settings().database_url
+    engine = build_engine(resolved_db_url)
+    session_factory = create_session_factory(engine)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        Base.metadata.create_all(bind=engine)
+        with session_factory() as db:
+            seed_admin(db)
+        try:
+            yield
+        finally:
+            engine.dispose()
+
+    application = FastAPI(
+        title="Event Ticket Booking API",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+    application.state.engine = engine
+    application.state.session_factory = session_factory
+
+    @application.get("/health")
+    def health_check() -> dict[str, str]:
+        """Return service health status."""
+        return {"status": "ok"}
+
+    application.include_router(auth_router)
+    return application
+
+
+app = create_app()
