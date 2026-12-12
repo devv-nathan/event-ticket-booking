@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -8,10 +9,12 @@ from sqlalchemy.orm import Session
 
 from app.core.database import Base, build_engine, create_session_factory
 from app.core.dependencies import get_current_user, require_admin
+from app.core.seed import seed_admin
 from app.main import create_app
 from app.models.user import User
 
 TEST_JWT_SECRET = "test-jwt-secret-key-at-least-32-bytes-long"
+DEFAULT_TEST_NOW = datetime(2026, 12, 15, 12, 0, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture()
@@ -75,3 +78,38 @@ def client(test_app: FastAPI) -> Generator[TestClient, None, None]:
     """Provide a TestClient bound to the isolated test FastAPI application."""
     with TestClient(test_app) as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def user_headers(client: TestClient) -> dict[str, str]:
+    """Register and log in a standard user, returning Bearer auth headers."""
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Regular User",
+            "email": "user@example.com",
+            "password": "UserPass123",
+        },
+    )
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "user@example.com", "password": "UserPass123"},
+    )
+    token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture()
+def admin_headers(client: TestClient, db_session: Session) -> dict[str, str]:
+    """Seed and log in an admin user, returning Bearer auth headers."""
+    seed_admin(
+        db_session,
+        admin_email="admin@example.com",
+        admin_password="AdminPass123",
+    )
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "admin@example.com", "password": "AdminPass123"},
+    )
+    token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
