@@ -44,11 +44,19 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
    ```bash
    pytest -v
    ```
-5. Start the development server:
+5. Copy `backend/.env.example` to `backend/.env` and configure `DATABASE_URL`, `JWT_SECRET_KEY`, and optional `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+6. Start the development server:
    ```bash
    uvicorn app.main:app --reload
    ```
    The health check endpoint is available at `GET http://127.0.0.1:8000/health`.
+
+## API & Domain Conventions
+
+- **Pricing (`ticket_price`)**: Stored and transmitted as **integer paise** (e.g., `150000` represents `1500.00`, where `100 paise = 1.00` major currency unit). Using exact integers avoids floating-point rounding drift and works uniformly across SQLite (which lacks a native `Decimal` type) and PostgreSQL. The frontend divides by `100` for display.
+- **Categories (`category`)**: Fixed lowercase set: `concert`, `conference`, `sports`, `theatre`, `other`.
+- **Timestamps (`date_time`)**: Stored and compared in UTC (ISO-8601). Events starting at or before the current UTC timestamp are treated as past (not upcoming).
+- **Event Updates (`PUT /api/events/{id}`)**: Supports partial updates; `seats_available` is rejected (`422`) on `PUT` so seat inventory only changes through ticket bookings and the admin `add-seats` workflow.
 
 ## My AI Usage
 
@@ -57,6 +65,8 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 
 ### How AI Was Used
 - **Phase 0 (Project Skeleton & CI)**: Used Antigravity to plan a phased TDD delivery roadmap, scaffold the `backend/`, `docs/`, and `prompts/` layout, curate an intentional `backend/requirements.txt` without polluting it with unrelated global packages, author the initial Red-Green health check test (`tests/test_health.py` -> `app/main.py`), and configure GitHub Actions CI.
+- **Phase 1 (Authentication & RBAC)**: Used Antigravity to review auth edge cases (such as `HTTPBearer(auto_error=False)` for `401` vs `403`, `bcrypt` 72-byte UTF-8 limits, and `PyJWT` string `sub` rules), author 26 auth/RBAC/seeding tests (`tests/test_auth.py`), and implement `core/`, `models/user.py`, `schemas/auth.py`, `services/auth_service.py`, and `routers/auth.py`.
+- **Phase 2 (Event Management & Search)**: Used Antigravity to write boundary-tested Red test cases (`tests/test_events.py`) covering injectable UTC clocks, integer-paise validation, normalized unique `event_code` conflicts (`409`), partial `PUT` updates rejecting `seats_available`, and upcoming-only search filters, then implement the Phase 2 event modules.
 
 ### Reflection on AI Impact
 - AI accelerated initial setup, dependency curation, and CI configuration while preserving strict Red-Green-Refactor discipline—writing and verifying failing tests before adding production code. All generated files, dependency versions, and test outputs were directly inspected and executed locally.
