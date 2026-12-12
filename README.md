@@ -10,6 +10,8 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 ├── backend/             # FastAPI REST API, SQLAlchemy persistence, pytest suite
 │   ├── app/
 │   └── tests/
+├── frontend/            # React + Vite + Tailwind CSS v4 SPA (JavaScript/JSX + Vitest)
+│   └── src/
 ├── docs/                # Architecture notes, test reports, screenshots
 └── prompts/             # Unedited AI chat history exports for assessment review
 ```
@@ -18,6 +20,7 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 
 ### Prerequisites
 - Python 3.11+
+- Node.js 22+ and npm
 - Git
 
 ### Installation & Running Tests
@@ -44,12 +47,36 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
    ```bash
    pytest -v
    ```
-5. Copy `backend/.env.example` to `backend/.env` and configure `DATABASE_URL`, `JWT_SECRET_KEY`, and optional `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+5. Copy `backend/.env.example` to `backend/.env` and configure `DATABASE_URL`, `JWT_SECRET_KEY`, `CORS_ORIGINS` (defaults to `http://localhost:5173,http://127.0.0.1:5173`), and optional `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 6. Start the development server:
    ```bash
    uvicorn app.main:app --reload
    ```
    The health check endpoint is available at `GET http://127.0.0.1:8000/health`.
+
+## Local Setup (Frontend)
+
+1. Navigate to the frontend directory and install packages cleanly:
+   ```bash
+   cd frontend
+   npm ci
+   ```
+2. Optional: copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` (defaults to `http://127.0.0.1:8000`).
+3. Run the frontend test suite (Vitest + React Testing Library):
+   ```bash
+   npm test
+   ```
+4. Start the Vite dev server (Tailwind CSS v4 via `@tailwindcss/vite`):
+   ```bash
+   npm run dev
+   ```
+5. Build the production bundle:
+   ```bash
+   npm run build
+   ```
+
+### Security Note on Browser Token Storage
+- The SPA stores the JWT access token and user summary in `localStorage` (`AuthContext`), automatically clearing them on any `401` response from an authenticated API request. This keeps the REST API stateless and straightforward for local SPA development, though `localStorage` is readable by JavaScript (XSS risk). For production deployment, upgrading to `HttpOnly; Secure; SameSite` cookies with CSRF protection would mitigate XSS token theft.
 
 ## API & Domain Conventions
 
@@ -74,6 +101,7 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 - **Phase 1 (Authentication & RBAC)**: Used Antigravity to review auth edge cases (such as `HTTPBearer(auto_error=False)` for `401` vs `403`, `bcrypt` 72-byte UTF-8 limits, and `PyJWT` string `sub` rules), author 26 auth/RBAC/seeding tests (`tests/test_auth.py`), and implement `core/`, `models/user.py`, `schemas/auth.py`, `services/auth_service.py`, and `routers/auth.py`.
 - **Phase 2 (Event Management & Search)**: Used Antigravity to write boundary-tested Red test cases (`tests/test_events.py`) covering injectable UTC clocks, integer-paise validation, normalized unique `event_code` conflicts (`409`), partial `PUT` updates rejecting `seats_available`, and upcoming-only search filters, then implement the Phase 2 event modules.
 - **Phase 3 (Bookings, Seat Inventory & Cancellations)**: Used Antigravity to write Red tests (`tests/test_bookings.py`) including a 10-thread last-seat race test, diagnose SQLite read-to-write lock-upgrade deadlocks (`BEGIN IMMEDIATE` vs WAL + clearing read snapshots before conditional `UPDATE`), implement atomic booking/cancellation/add-seats transactions, and verify 20/20 consecutive concurrency stress runs.
+- **Phase 4 (React + Tailwind v4 SPA)**: Used Antigravity to configure FastAPI CORS (`test_cors.py`), verify the official Tailwind CSS v4 `@tailwindcss/vite` setup, and implement the frontend in 6 Red-Green vertical slices (price/date helpers, auth/route guards, upcoming events & search, ticket booking limits, My Bookings cancellation visibility, and Admin Console without `seats_available` on edit), plus extend GitHub Actions CI with `npm ci`, `npm test`, and `npm run build`.
 
 ### Reflection on AI Impact
 - AI accelerated initial setup, dependency curation, and CI configuration while preserving strict Red-Green-Refactor discipline—writing and verifying failing tests before adding production code. All generated files, dependency versions, and test outputs were directly inspected and executed locally.
