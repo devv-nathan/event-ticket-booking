@@ -7,6 +7,7 @@ load_dotenv()
 
 DEFAULT_DATABASE_URL = "sqlite:///./event_booking.db"
 DEFAULT_JWT_SECRET = "dev-insecure-secret-change-me-32-bytes"
+DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 JWT_ALGORITHM = "HS256"
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
@@ -21,6 +22,11 @@ class Settings:
     jwt_access_token_expire_minutes: int
     admin_email: str | None
     admin_password: str | None
+    cors_origins: tuple[str, ...]
+
+
+def _parse_cors_origins(raw: str) -> tuple[str, ...]:
+    return tuple(origin.strip() for origin in raw.split(",") if origin.strip())
 
 
 def get_settings() -> Settings:
@@ -34,4 +40,5 @@ def get_settings() -> Settings:
         ),
         admin_email=os.getenv("ADMIN_EMAIL"),
         admin_password=os.getenv("ADMIN_PASSWORD"),
+        cors_origins=_parse_cors_origins(os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS)),
     )

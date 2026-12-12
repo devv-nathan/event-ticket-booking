@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 import app.models  # noqa: F401 - ensure ORM models are registered on Base.metadata
 from app.core.config import get_settings
@@ -12,8 +13,9 @@ from app.routers.events import router as events_router
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
-    """Application factory configuring database lifecycle and API routers."""
-    resolved_db_url = database_url or get_settings().database_url
+    """Application factory configuring database lifecycle, CORS, and API routers."""
+    settings = get_settings()
+    resolved_db_url = database_url or settings.database_url
     engine = build_engine(resolved_db_url)
     session_factory = create_session_factory(engine)
 
@@ -31,6 +33,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
         title="Event Ticket Booking API",
         version="0.1.0",
         lifespan=lifespan,
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
     application.state.engine = engine
     application.state.session_factory = session_factory
