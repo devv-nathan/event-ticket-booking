@@ -57,6 +57,12 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 - **Categories (`category`)**: Fixed lowercase set: `concert`, `conference`, `sports`, `theatre`, `other`.
 - **Timestamps (`date_time`)**: Stored and compared in UTC (ISO-8601). Events starting at or before the current UTC timestamp are treated as past (not upcoming).
 - **Event Updates (`PUT /api/events/{id}`)**: Supports partial updates; `seats_available` is rejected (`422`) on `PUT` so seat inventory only changes through ticket bookings and the admin `add-seats` workflow.
+- **Bookings & Cancellations**:
+  - `POST /api/events/{id}/book`: Validates whole-integer `tickets >= 1`, blocks events at or past start time (`409`), atomically decrements `seats_available` via a conditional SQL `UPDATE`, and snapshots `total_price = ticket_price * tickets` (integer paise) at booking time.
+  - `POST /api/events/{id}/add-seats`: Admin-only whole-integer `seats >= 1` top-up (`409` if event has started).
+  - `GET /api/bookings/me`: Returns the authenticated user's bookings newest first with nested `event` summary.
+  - `POST /api/bookings/{id}/cancel`: Owner-only (`403` for any other user including admins), strictly before event start (`409` at/after start), idempotent via conditional `UPDATE ... WHERE status='confirmed'` (`409` on double cancel), atomically restoring `seats_available`.
+  - `DELETE /api/events/{id}`: Rejected with `409` if the event has any associated bookings so booking history is never orphaned.
 
 ## My AI Usage
 
@@ -67,6 +73,7 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 - **Phase 0 (Project Skeleton & CI)**: Used Antigravity to plan a phased TDD delivery roadmap, scaffold the `backend/`, `docs/`, and `prompts/` layout, curate an intentional `backend/requirements.txt` without polluting it with unrelated global packages, author the initial Red-Green health check test (`tests/test_health.py` -> `app/main.py`), and configure GitHub Actions CI.
 - **Phase 1 (Authentication & RBAC)**: Used Antigravity to review auth edge cases (such as `HTTPBearer(auto_error=False)` for `401` vs `403`, `bcrypt` 72-byte UTF-8 limits, and `PyJWT` string `sub` rules), author 26 auth/RBAC/seeding tests (`tests/test_auth.py`), and implement `core/`, `models/user.py`, `schemas/auth.py`, `services/auth_service.py`, and `routers/auth.py`.
 - **Phase 2 (Event Management & Search)**: Used Antigravity to write boundary-tested Red test cases (`tests/test_events.py`) covering injectable UTC clocks, integer-paise validation, normalized unique `event_code` conflicts (`409`), partial `PUT` updates rejecting `seats_available`, and upcoming-only search filters, then implement the Phase 2 event modules.
+- **Phase 3 (Bookings, Seat Inventory & Cancellations)**: Used Antigravity to write Red tests (`tests/test_bookings.py`) including a 10-thread last-seat race test, diagnose SQLite read-to-write lock-upgrade deadlocks (`BEGIN IMMEDIATE` vs WAL + clearing read snapshots before conditional `UPDATE`), implement atomic booking/cancellation/add-seats transactions, and verify 20/20 consecutive concurrency stress runs.
 
 ### Reflection on AI Impact
 - AI accelerated initial setup, dependency curation, and CI configuration while preserving strict Red-Green-Refactor discipline—writing and verifying failing tests before adding production code. All generated files, dependency versions, and test outputs were directly inspected and executed locally.
