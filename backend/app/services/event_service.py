@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import ensure_utc
+from app.models.booking import Booking
 from app.models.event import Event
 from app.schemas.event import EventCategory, EventCreate, EventUpdate
 
@@ -15,6 +16,10 @@ class DuplicateEventCodeError(Exception):
 
 class EventNotFoundError(Exception):
     """Raised when the requested event ID does not exist."""
+
+
+class EventHasBookingsError(Exception):
+    """Raised when attempting to delete an event that has existing bookings."""
 
 
 class InvalidEventDateError(Exception):
@@ -154,10 +159,20 @@ def update_event(db: Session, event_id: int, payload: EventUpdate, now: datetime
 
 
 def delete_event(db: Session, event_id: int) -> None:
-    """Delete an existing event by ID."""
+    """Delete an existing event by ID unless it has associated bookings."""
     event = db.get(Event, event_id)
     if event is None:
         raise EventNotFoundError("Event not found")
 
+    has_booking = db.scalar(
+        select(Booking.id).where(Booking.event_id == event_id).limit(1)
+    )
+    if has_booking is not None:
+        raise EventHasBookingsError("Cannot delete an event with existing bookings")
+
     db.delete(event)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise EventHasBookingsError("Cannot delete an event with existing bookings") from exc

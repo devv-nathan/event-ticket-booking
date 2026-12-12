@@ -10,17 +10,19 @@ class Base(DeclarativeBase):
 
 
 def build_engine(database_url: str) -> Engine:
-    """Create a SQLAlchemy engine with dialect-specific behavior isolated here."""
+    """Create a SQLAlchemy engine with dialect-specific concurrency/FK setup isolated here."""
     if database_url.startswith("sqlite"):
         engine = create_engine(
             database_url,
-            connect_args={"check_same_thread": False},
+            connect_args={"check_same_thread": False, "timeout": 30},
         )
 
         @event.listens_for(engine, "connect")
-        def _enable_sqlite_foreign_keys(dbapi_connection, _connection_record) -> None:
+        def _configure_sqlite_connection(dbapi_connection, _connection_record) -> None:
             cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA busy_timeout=10000")
             cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.execute("PRAGMA journal_mode=WAL")
             cursor.close()
 
         return engine
