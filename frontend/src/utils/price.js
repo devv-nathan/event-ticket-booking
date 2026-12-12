@@ -27,3 +27,13 @@ export function parseRupeesToPaise(input) {
   const frac = (match[2] ?? '').padEnd(2, '0')
   return whole * 100 + Number(frac)
 }
+
+/**
+ * Convert integer paise back to an exact rupee input string without float math.
+ */
+export function paiseToRupeesText(paise) {
+  const safeInt = Number.isFinite(paise) ? Math.max(0, Math.trunc(paise)) : 0
+  const whole = Math.floor(safeInt / 100)
+  const decimals = String(safeInt % 100).padStart(2, '0')
+  return `${whole}.${decimals}`
+}
