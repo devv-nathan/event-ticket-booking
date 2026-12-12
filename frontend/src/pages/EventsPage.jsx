@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { BookTicketModal } from '../components/BookTicketModal'
 import { EventCard } from '../components/EventCard'
 import { Navbar } from '../components/Navbar'
 import { useAuth } from '../context/AuthContext'
 import { EVENT_CATEGORIES } from '../utils/categories'
-import { parseRupeesToPaise } from '../utils/price'
+import { formatPaise, parseRupeesToPaise } from '../utils/price'
 
 const INITIAL_FILTERS = {
   name: '',
@@ -21,6 +23,8 @@ export function EventsPage() {
   const [filters, setFilters] = useState(INITIAL_FILTERS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [bookingSuccess, setBookingSuccess] = useState('')
+  const [selectedEvent, setSelectedEvent] = useState(null)
 
   const loadAllEvents = useCallback(async () => {
     setLoading(true)
@@ -46,6 +50,7 @@ export function EventsPage() {
   async function handleSearchSubmit(event) {
     event.preventDefault()
     setError('')
+    setBookingSuccess('')
 
     const params = new URLSearchParams()
     if (filters.name.trim()) params.set('name', filters.name.trim())
@@ -85,7 +90,22 @@ export function EventsPage() {
 
   async function handleReset() {
     setFilters(INITIAL_FILTERS)
+    setBookingSuccess('')
     await loadAllEvents()
+  }
+
+  function handleBooked(booking) {
+    setEvents((prev) =>
+      prev.map((evt) =>
+        evt.id === booking.event_id
+          ? { ...evt, seats_available: Math.max(0, evt.seats_available - booking.tickets) }
+          : evt,
+      ),
+    )
+    setSelectedEvent(null)
+    setBookingSuccess(
+      `Booking confirmed! Reserved ${booking.tickets} ticket(s) for ${booking.event.name} (${formatPaise(booking.total_price)}).`,
+    )
   }
 
   return (
@@ -223,6 +243,18 @@ export function EventsPage() {
           </form>
         </section>
 
+        {bookingSuccess && (
+          <div
+            role="status"
+            className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+          >
+            <span>{bookingSuccess}</span>
+            <Link to="/bookings" className="font-semibold text-emerald-800 underline">
+              View My Bookings
+            </Link>
+          </div>
+        )}
+
         {error && (
           <div
             role="alert"
@@ -245,12 +277,40 @@ export function EventsPage() {
           </div>
         ) : (
           <section className="events-grid">
-            {events.map((evt) => (
-              <EventCard key={evt.id} event={evt} />
-            ))}
+            {events.map((evt) => {
+              const isSoldOut = evt.seats_available <= 0
+              const hasStarted = new Date(evt.date_time) <= new Date()
+              const bookDisabled = isSoldOut || hasStarted
+              const buttonLabel = isSoldOut
+                ? 'Book (Sold out)'
+                : hasStarted
+                  ? 'Book (Started)'
+                  : 'Book'
+
+              return (
+                <EventCard key={evt.id} event={evt}>
+                  <button
+                    type="button"
+                    disabled={bookDisabled}
+                    onClick={() => setSelectedEvent(evt)}
+                    className="btn-transition w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                  >
+                    {buttonLabel}
+                  </button>
+                </EventCard>
+              )
+            })}
           </section>
         )}
       </main>
+
+      {selectedEvent && (
+        <BookTicketModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onBooked={handleBooked}
+        />
+      )}
     </div>
   )
 }
