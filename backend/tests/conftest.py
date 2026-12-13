@@ -27,9 +27,12 @@ def db_url(tmp_path: Path) -> str:
 @pytest.fixture()
 def test_env(monkeypatch: pytest.MonkeyPatch, db_url: str) -> str:
     """Configure deterministic environment variables for each test."""
+    monkeypatch.setenv("ENV", "test")
     monkeypatch.setenv("DATABASE_URL", db_url)
     monkeypatch.setenv("JWT_SECRET_KEY", TEST_JWT_SECRET)
     monkeypatch.setenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "60")
+    monkeypatch.setenv("LOGIN_RATE_LIMIT_MAX_ATTEMPTS", "1000")
+    monkeypatch.setenv("LOGIN_RATE_LIMIT_WINDOW_SECONDS", "60")
     monkeypatch.delenv("ADMIN_EMAIL", raising=False)
     monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
     return db_url
