@@ -27,3 +27,26 @@ export const CATEGORY_BADGE_STYLES = {
     borderColor: 'var(--cat-other-border)',
   },
 }
+
+export const CATEGORY_COVER_STYLES = {
+  concert: {
+    backgroundImage: 'var(--cat-concert-cover)',
+    accentColor: 'var(--cat-concert-ink)',
+  },
+  conference: {
+    backgroundImage: 'var(--cat-conference-cover)',
+    accentColor: 'var(--cat-conference-ink)',
+  },
+  sports: {
+    backgroundImage: 'var(--cat-sports-cover)',
+    accentColor: 'var(--cat-sports-ink)',
+  },
+  theatre: {
+    backgroundImage: 'var(--cat-theatre-cover)',
+    accentColor: 'var(--cat-theatre-ink)',
+  },
+  other: {
+    backgroundImage: 'var(--cat-other-cover)',
+    accentColor: 'var(--cat-other-ink)',
+  },
+}

@@ -77,6 +77,9 @@ describe('Ticket booking controls and limits', () => {
     renderDashboard()
 
     expect(await screen.findByText('Open Concert')).toBeInTheDocument()
+    expect(screen.getByText('Only 3 left')).toBeInTheDocument()
+    expect(screen.getByText('Sold out')).toBeInTheDocument()
+    expect(screen.getByText('Event started')).toBeInTheDocument()
     const bookButtons = screen.getAllByRole('button', { name: /book/i })
     expect(bookButtons).toHaveLength(3)
     expect(bookButtons[0]).toBeEnabled()
@@ -142,7 +145,7 @@ describe('Ticket booking controls and limits', () => {
     })
     expect(String(fetchMock.mock.calls[1][0])).toContain('/api/events/1/book')
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ tickets: 2 })
-    expect(await screen.findByText(/1 seats left/i)).toBeInTheDocument()
+    expect(await screen.findByText(/only 1 left/i)).toBeInTheDocument()
     expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument()
   })
 

@@ -11,26 +11,32 @@ export function EventSkeletonGrid({ count = 6 }) {
           aria-hidden="true"
           className="ticket-stub animate-pulse"
         >
-          <div className="p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="h-5 w-20 rounded-full" style={{ backgroundColor: 'var(--color-paper-2)' }} />
-              <div className="h-4 w-16 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
+          <div>
+            <div
+              className="flex h-24 items-start justify-between border-b px-5 py-4"
+              style={{ backgroundColor: 'var(--color-paper-2)', borderColor: 'var(--color-rule)' }}
+            >
+              <div className="h-5 w-20 rounded-full" style={{ backgroundColor: 'var(--color-surface)' }} />
+              <div className="h-5 w-16 rounded-md" style={{ backgroundColor: 'var(--color-surface)' }} />
             </div>
-            <div className="mt-4 flex items-start justify-between gap-4">
-              <div className="flex-1 space-y-2">
-                <div className="h-6 w-4/5 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
-                <div className="h-4 w-3/5 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
+
+            <div className="p-5 pb-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 space-y-2">
+                  <div className="h-6 w-4/5 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
+                  <div className="h-4 w-3/5 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
+                </div>
+                <div className="h-16 w-16 shrink-0 rounded-xl" style={{ backgroundColor: 'var(--color-paper-2)' }} />
               </div>
-              <div className="h-16 w-16 shrink-0 rounded-xl" style={{ backgroundColor: 'var(--color-paper-2)' }} />
             </div>
           </div>
 
           <div className="ticket-perforation" />
 
-          <div className="p-5">
+          <div className="p-5 pt-4">
             <div className="flex items-baseline justify-between gap-2">
               <div className="h-7 w-28 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
-              <div className="h-4 w-20 rounded" style={{ backgroundColor: 'var(--color-paper-2)' }} />
+              <div className="h-5 w-20 rounded-full" style={{ backgroundColor: 'var(--color-paper-2)' }} />
             </div>
             <div className="mt-4 h-11 w-full rounded-lg" style={{ backgroundColor: 'var(--color-paper-2)' }} />
           </div>

@@ -1,26 +1,27 @@
 /* Hallmark · checked: 2026-12-13 · genre: atmospheric · scope: app
  * floor: 0 FAIL · tokens: OKLCH :root · focus: instant 3:1 · reduced-motion: yes
  * dismissed 70: EventsPage bookingSuccess fires only from BookTicketModal POST /api/events/:id/book callback
- * built: Showbyte nighttime marquee & ticket-stub architecture · v3.0.0 */
+ * built: Showbyte dark ticket-stub architecture · v3.1.0 */
 @import "tailwindcss";
 
 :root {
-  /* Midnight marquee canvas & smoked wells */
+  /* Obsidian ground & elevated charcoal wells */
   --color-paper: oklch(11.5% 0.015 34);
   --color-paper-2: oklch(15.5% 0.017 35);
   --color-surface: oklch(19% 0.018 36);
   --color-surface-elevated: oklch(22.5% 0.02 38);
   --color-header-bg: oklch(12.5% 0.015 34 / 0.88);
-  --color-backdrop: oklch(7% 0.012 34 / 0.8);
+  --color-backdrop: oklch(7% 0.012 34 / 0.84);
+  --color-pill-backdrop: oklch(12% 0.015 34 / 0.86);
 
-  /* High-contrast warm ivory & stone inks */
+  /* Warm ivory & stone inks */
   --color-ink: oklch(95.5% 0.014 78);
   --color-ink-2: oklch(79% 0.02 72);
   --color-muted: oklch(64% 0.018 65);
   --color-rule: oklch(29% 0.022 40);
   --color-border-strong: oklch(40% 0.028 42);
 
-  /* Electric amber-coral marquee accents */
+  /* Amber-coral accents */
   --color-accent: oklch(71% 0.19 42);
   --color-accent-hover: oklch(76% 0.185 46);
   --color-accent-soft: oklch(25% 0.055 40);
@@ -43,40 +44,45 @@
   --color-warn-border: oklch(48% 0.12 68);
   --color-warn-ink: oklch(87% 0.12 72);
 
-  /* Category badge palette */
-  --cat-concert-bg: oklch(26% 0.065 36);
-  --cat-concert-ink: oklch(85% 0.12 40);
-  --cat-concert-border: oklch(45% 0.1 38);
+  /* Category cover gradients & badge palette */
+  --cat-concert-cover: linear-gradient(135deg, oklch(28% 0.085 38), oklch(17% 0.03 34));
+  --cat-concert-bg: oklch(25% 0.065 38 / 0.9);
+  --cat-concert-ink: oklch(86% 0.13 42);
+  --cat-concert-border: oklch(48% 0.11 38);
 
-  --cat-conference-bg: oklch(25% 0.05 72);
-  --cat-conference-ink: oklch(87% 0.11 76);
-  --cat-conference-border: oklch(44% 0.09 74);
+  --cat-conference-cover: linear-gradient(135deg, oklch(26% 0.065 72), oklch(17% 0.025 58));
+  --cat-conference-bg: oklch(24% 0.05 72 / 0.9);
+  --cat-conference-ink: oklch(88% 0.115 76);
+  --cat-conference-border: oklch(46% 0.09 74);
 
-  --cat-sports-bg: oklch(23% 0.055 156);
-  --cat-sports-ink: oklch(83% 0.115 156);
-  --cat-sports-border: oklch(42% 0.09 156);
+  --cat-sports-cover: linear-gradient(135deg, oklch(25% 0.07 156), oklch(17% 0.028 152));
+  --cat-sports-bg: oklch(22% 0.055 156 / 0.9);
+  --cat-sports-ink: oklch(84% 0.12 156);
+  --cat-sports-border: oklch(44% 0.09 156);
 
-  --cat-theatre-bg: oklch(25% 0.06 18);
-  --cat-theatre-ink: oklch(85% 0.11 20);
-  --cat-theatre-border: oklch(44% 0.1 18);
+  --cat-theatre-cover: linear-gradient(135deg, oklch(27% 0.075 18), oklch(17% 0.03 22));
+  --cat-theatre-bg: oklch(24% 0.06 18 / 0.9);
+  --cat-theatre-ink: oklch(86% 0.115 20);
+  --cat-theatre-border: oklch(46% 0.1 18);
 
-  --cat-other-bg: oklch(24% 0.02 52);
-  --cat-other-ink: oklch(82% 0.025 70);
-  --cat-other-border: oklch(38% 0.025 52);
+  --cat-other-cover: linear-gradient(135deg, oklch(25% 0.032 52), oklch(17% 0.02 40));
+  --cat-other-bg: oklch(23% 0.024 52 / 0.9);
+  --cat-other-ink: oklch(84% 0.03 70);
+  --cat-other-border: oklch(40% 0.025 52);
 
-  /* Fixed stage blooms (at most two radial spots, never animated) */
-  --bg-marquee-glow:
-    radial-gradient(64% 38% at 14% 4%, oklch(32% 0.09 40 / 0.34), transparent 72%),
-    radial-gradient(48% 30% at 88% 12%, oklch(28% 0.08 28 / 0.24), transparent 70%);
+  /* Fixed ambient blooms (static, low intensity) */
+  --bg-ambient-glow:
+    radial-gradient(60% 35% at 12% 4%, oklch(30% 0.08 40 / 0.3), transparent 72%),
+    radial-gradient(46% 28% at 88% 10%, oklch(26% 0.07 28 / 0.22), transparent 70%);
 
   --bg-hero-stage:
-    linear-gradient(155deg, oklch(21% 0.032 38 / 0.94), oklch(14% 0.016 34 / 0.96));
+    linear-gradient(155deg, oklch(20.5% 0.03 38 / 0.94), oklch(14% 0.016 34 / 0.96));
 
-  /* Light speck noise overlay for obsidian ground (texture.md budget <= 0.08) */
+  /* Light speck noise overlay (texture.md budget <= 0.08) */
   --texture-opacity: 0.045;
   --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
-  /* Depth & elevation */
+  /* Elevation shadows */
   --shadow-stub: 0 14px 32px -16px oklch(4% 0.01 34 / 0.85);
   --shadow-stub-hover: 0 22px 44px -18px oklch(4% 0.01 34 / 0.95);
   --shadow-modal: 0 28px 60px -16px oklch(3% 0.01 34 / 0.95);
@@ -138,7 +144,7 @@ textarea:focus-visible {
   isolation: isolate;
   min-height: 100dvh;
   background-color: var(--color-paper);
-  background-image: var(--bg-marquee-glow);
+  background-image: var(--bg-ambient-glow);
   background-repeat: no-repeat;
   color: var(--color-ink);
 }
@@ -159,7 +165,7 @@ textarea:focus-visible {
   z-index: 1;
 }
 
-.marquee-hero {
+.hero-stage {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--color-rule);
@@ -168,20 +174,20 @@ textarea:focus-visible {
   box-shadow: var(--shadow-stub);
 }
 
-.marquee-headline {
+.hero-headline {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-size: clamp(2rem, 3.8vw, 3rem);
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.015em;
   color: var(--color-ink);
 }
 
-.marquee-split-headline {
+.auth-split-headline {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw, 4.15rem);
+  font-size: clamp(2.15rem, 3.4vw, 3rem);
   font-weight: 800;
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.015em;
   color: var(--color-ink);
 }
@@ -203,10 +209,23 @@ textarea:focus-visible {
   color: var(--color-ink);
 }
 
+/* Explicit 1 / 2 / 3 column event grid filling each row */
 .events-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
-  gap: 1.35rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .events-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Perforated ticket-stub architecture */
@@ -291,26 +310,6 @@ textarea:focus-visible {
   background-color: var(--color-paper-2);
 }
 
-.card-interactive {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  border: 1px solid var(--color-rule);
-  box-shadow: var(--shadow-stub);
-  transition:
-    transform var(--dur-short) var(--ease-out),
-    box-shadow var(--dur-short) var(--ease-out),
-    border-color var(--dur-short) var(--ease-out),
-    background-color var(--dur-short) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .card-interactive:hover {
-    background-color: var(--color-surface-elevated);
-    border-color: var(--color-accent-border);
-    box-shadow: var(--shadow-stub-hover);
-  }
-}
-
 .btn-primary {
   background-color: var(--color-accent);
   color: var(--color-accent-ink);
@@ -318,7 +317,6 @@ textarea:focus-visible {
   cursor: pointer;
   transition:
     background-color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out),
     opacity var(--dur-micro) var(--ease-out);
 }
 
@@ -329,7 +327,7 @@ textarea:focus-visible {
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.94);
 }
 
 .btn-primary:disabled {
@@ -348,7 +346,6 @@ textarea:focus-visible {
   transition:
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out),
     opacity var(--dur-micro) var(--ease-out);
 }
 
@@ -360,7 +357,7 @@ textarea:focus-visible {
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  background-color: var(--color-surface);
 }
 
 .btn-secondary:disabled {
@@ -377,7 +374,6 @@ textarea:focus-visible {
   transition:
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out),
     opacity var(--dur-micro) var(--ease-out);
 }
 
@@ -388,7 +384,7 @@ textarea:focus-visible {
 }
 
 .btn-danger:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  background-color: var(--color-error-bg);
 }
 
 .btn-danger:disabled {

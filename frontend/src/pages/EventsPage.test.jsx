@@ -67,14 +67,21 @@ describe('Events dashboard and search filters', () => {
       }),
     )
 
+    const user = userEvent.setup()
     renderEventsPage()
 
     expect(await screen.findByText('Indie Rock Night')).toBeInTheDocument()
+    expect(screen.getByText('2 upcoming events')).toBeInTheDocument()
     expect(screen.getByText('ROCK-101')).toBeInTheDocument()
     expect(screen.getByText('Phoenix Arena')).toBeInTheDocument()
     expect(screen.getByText('₹1,500.00')).toBeInTheDocument()
     expect(screen.getByText(/42 seats left/i)).toBeInTheDocument()
     expect(screen.getByText('Python Summit')).toBeInTheDocument()
+
+    const filterToggle = screen.getByRole('button', { name: /filters/i })
+    expect(filterToggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(filterToggle)
+    expect(filterToggle).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('shows empty state when no events exist and error state on API failure', async () => {

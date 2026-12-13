@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AuthMarqueeShell } from '../components/AuthMarqueeShell'
+import { AuthSplitShell } from '../components/AuthSplitShell'
 import { Spinner } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
 import { pressButtonFeedback } from '../utils/motion'
@@ -33,19 +33,16 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthMarqueeShell
-      headline="One pass for every opening night."
-      tagline="Create your Showbyte account to book tickets in seconds and keep every confirmed stub in one place."
-      stubTag="SEASON PASS"
-      stubTitle="Priority Ticket Booth"
-      stubDetail="Concerts, keynote stages, championship arenas, and theatre"
+    <AuthSplitShell
+      headline="Join Showbyte."
+      tagline="Book tickets to concerts, conferences, sports and theatre, and manage every booking in one place."
     >
       <header className="mb-6">
         <h2 className="font-display text-3xl font-bold" style={{ color: 'var(--color-ink)' }}>
           Create your account
         </h2>
         <p className="mt-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-          Join Showbyte and reserve seats for upcoming live events.
+          Fill in your details below to start booking upcoming events.
         </p>
       </header>
 
@@ -128,6 +125,6 @@ export function RegisterPage() {
           Sign in
         </Link>
       </footer>
-    </AuthMarqueeShell>
+    </AuthSplitShell>
   )
 }

@@ -336,16 +336,16 @@ export function AdminPage() {
     <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <section ref={heroRef} className="marquee-hero mb-6 rounded-2xl p-6 sm:p-8">
-          <h1 data-hero-animate className="marquee-headline">
+        <section ref={heroRef} className="hero-stage mb-6 rounded-2xl px-6 py-5 sm:px-7">
+          <h1 data-hero-animate className="hero-headline">
             Admin Console
           </h1>
           <p
             data-hero-animate
-            className="mt-2 max-w-2xl text-sm sm:text-base"
+            className="mt-1.5 max-w-2xl text-sm sm:text-base"
             style={{ color: 'var(--color-ink-2)' }}
           >
-            Create upcoming marquee events, update event details, add seat inventory, or remove unbooked shows.
+            Create upcoming events, update event details, add seat inventory, or remove unbooked events.
           </p>
         </section>
 

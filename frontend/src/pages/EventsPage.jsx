@@ -24,6 +24,7 @@ export function EventsPage() {
   const { authorizedRequest } = useAuth()
   const [events, setEvents] = useState([])
   const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [bookingSuccess, setBookingSuccess] = useState('')
@@ -123,46 +124,78 @@ export function EventsPage() {
     )
   }
 
+  const activeFilterCount = Object.values(filters).filter((val) => String(val).trim() !== '').length
+  const eventCountLabel = loading
+    ? 'Loading events'
+    : `${events.length} upcoming ${events.length === 1 ? 'event' : 'events'}`
+
   return (
     <div className="app-shell">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <section
           ref={heroRef}
-          className="marquee-hero mb-6 flex flex-col justify-between gap-6 rounded-2xl p-6 sm:flex-row sm:items-end sm:p-8"
+          className="hero-stage mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-6 py-5"
         >
-          <div className="max-w-2xl">
-            <h1 data-hero-animate className="marquee-headline">
+          <div>
+            <h1 data-hero-animate className="hero-headline">
               Upcoming Events
             </h1>
             <p
               data-hero-animate
-              className="mt-2 text-sm sm:text-base"
+              className="mt-1.5 text-sm sm:text-base"
               style={{ color: 'var(--color-ink-2)' }}
             >
-              Tonight on the marquee: live concerts, conferences, sports, and theatre ready for instant booking.
+              Book tickets to concerts, conferences, sports and theatre.
             </p>
           </div>
           <div
             data-hero-animate
-            className="ticket-date-stamp shrink-0 rounded-xl px-4 py-3 text-left sm:text-right"
+            className="ticket-date-stamp shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold tabular-nums"
+            style={{ color: 'var(--color-gold)' }}
           >
-            <span
-              className="font-display block text-3xl font-extrabold leading-none tabular-nums"
-              style={{ color: 'var(--color-gold)' }}
-            >
-              {loading ? '--' : events.length}
-            </span>
-            <span className="mt-1 block text-xs font-medium" style={{ color: 'var(--color-ink-2)' }}>
-              Shows on bill
-            </span>
+            {eventCountLabel}
           </div>
         </section>
 
-        <section className="surface-panel mb-8 rounded-2xl p-5">
-          <form onSubmit={handleSearchSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label htmlFor="filter-name" className="field-label">
+        <section className="surface-panel mb-6 rounded-2xl p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+              onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+              onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
+              aria-expanded={filtersOpen}
+              aria-controls="events-filter-panel"
+              className="btn-secondary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold"
+            >
+              <span>{filtersOpen ? 'Hide filters' : 'Filters'}</span>
+              {activeFilterCount > 0 && (
+                <span
+                  className="tabular-nums rounded-full px-2 py-0.5 text-xs font-bold"
+                  style={{
+                    backgroundColor: 'var(--color-accent)',
+                    color: 'var(--color-accent-ink)',
+                  }}
+                >
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <form
+            id="events-filter-panel"
+            onSubmit={handleSearchSubmit}
+            className={
+              filtersOpen
+                ? 'mt-3 grid gap-3 sm:grid-cols-2 lg:mt-0 lg:flex lg:items-end lg:gap-2'
+                : 'hidden lg:flex lg:items-end lg:gap-2'
+            }
+          >
+            <div className="lg:min-w-[120px] lg:flex-[1.2]">
+              <label htmlFor="filter-name" className="field-label text-xs">
                 Search name
               </label>
               <input
@@ -175,8 +208,8 @@ export function EventsPage() {
               />
             </div>
 
-            <div>
-              <label htmlFor="filter-venue" className="field-label">
+            <div className="lg:min-w-[105px] lg:flex-1">
+              <label htmlFor="filter-venue" className="field-label text-xs">
                 Venue
               </label>
               <input
@@ -189,8 +222,8 @@ export function EventsPage() {
               />
             </div>
 
-            <div>
-              <label htmlFor="filter-category" className="field-label">
+            <div className="lg:w-32 lg:shrink-0">
+              <label htmlFor="filter-category" className="field-label text-xs">
                 Category
               </label>
               <select
@@ -208,9 +241,9 @@ export function EventsPage() {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5 lg:w-36 lg:shrink-0">
               <div>
-                <label htmlFor="filter-min-price" className="field-label">
+                <label htmlFor="filter-min-price" className="field-label text-xs">
                   Min price (₹)
                 </label>
                 <input
@@ -224,7 +257,7 @@ export function EventsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="filter-max-price" className="field-label">
+                <label htmlFor="filter-max-price" className="field-label text-xs">
                   Max price (₹)
                 </label>
                 <input
@@ -239,39 +272,40 @@ export function EventsPage() {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="filter-start-date" className="field-label">
-                From date
-              </label>
-              <input
-                id="filter-start-date"
-                type="date"
-                value={filters.start_date}
-                onChange={(e) => handleFilterChange('start_date', e.target.value)}
-                className="field-input mt-1 tabular-nums"
-              />
+            <div className="grid grid-cols-2 gap-1.5 lg:w-[252px] lg:shrink-0">
+              <div>
+                <label htmlFor="filter-start-date" className="field-label text-xs">
+                  From date
+                </label>
+                <input
+                  id="filter-start-date"
+                  type="date"
+                  value={filters.start_date}
+                  onChange={(e) => handleFilterChange('start_date', e.target.value)}
+                  className="field-input mt-1 tabular-nums"
+                />
+              </div>
+              <div>
+                <label htmlFor="filter-end-date" className="field-label text-xs">
+                  To date
+                </label>
+                <input
+                  id="filter-end-date"
+                  type="date"
+                  value={filters.end_date}
+                  onChange={(e) => handleFilterChange('end_date', e.target.value)}
+                  className="field-input mt-1 tabular-nums"
+                />
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="filter-end-date" className="field-label">
-                To date
-              </label>
-              <input
-                id="filter-end-date"
-                type="date"
-                value={filters.end_date}
-                onChange={(e) => handleFilterChange('end_date', e.target.value)}
-                className="field-input mt-1 tabular-nums"
-              />
-            </div>
-
-            <div className="flex items-end gap-2 sm:col-span-2">
+            <div className="flex items-end gap-1.5 sm:col-span-2 lg:shrink-0">
               <button
                 type="submit"
                 onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
                 onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
                 onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
-                className="btn-primary rounded-lg px-5 py-2 text-sm font-semibold"
+                className="btn-primary rounded-lg px-4 py-2 text-sm font-semibold"
               >
                 Search
               </button>
@@ -281,7 +315,7 @@ export function EventsPage() {
                 onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
                 onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
                 onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
-                className="btn-secondary rounded-lg px-4 py-2 text-sm font-medium"
+                className="btn-secondary rounded-lg px-3.5 py-2 text-sm font-medium"
               >
                 Reset
               </button>
@@ -322,7 +356,7 @@ export function EventsPage() {
               No upcoming events found
             </p>
             <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-              Adjust your search filters or reset them to browse everything on the marquee.
+              Adjust your search filters or reset them to see all upcoming events.
             </p>
             <button
               type="button"

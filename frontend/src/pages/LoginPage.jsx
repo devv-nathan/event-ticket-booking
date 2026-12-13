@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AuthMarqueeShell } from '../components/AuthMarqueeShell'
+import { AuthSplitShell } from '../components/AuthSplitShell'
 import { Spinner } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
 import { pressButtonFeedback } from '../utils/motion'
@@ -31,19 +31,16 @@ export function LoginPage() {
   }
 
   return (
-    <AuthMarqueeShell
-      headline="Lights down. Curtain up."
-      tagline="Reserve front-row seats for concerts, conferences, sports, and theatre across the city."
-      stubTag="OPENING NIGHT"
-      stubTitle="Live Marquee Access"
-      stubDetail="Doors open nightly across Main Hall and Arena stages"
+    <AuthSplitShell
+      headline="Reserve your seats."
+      tagline="Book tickets to concerts, conferences, sports and theatre."
     >
       <header className="mb-6">
         <h2 className="font-display text-3xl font-bold" style={{ color: 'var(--color-ink)' }}>
           Sign in to your account
         </h2>
         <p className="mt-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-          Browse upcoming shows and pull up your ticket stubs.
+          Enter your email and password to browse upcoming events.
         </p>
       </header>
 
@@ -111,6 +108,6 @@ export function LoginPage() {
           Create an account
         </Link>
       </footer>
-    </AuthMarqueeShell>
+    </AuthSplitShell>
   )
 }

@@ -66,16 +66,16 @@ export function MyBookingsPage() {
     <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <section ref={heroRef} className="marquee-hero mb-6 rounded-2xl p-6 sm:p-8">
-          <h1 data-hero-animate className="marquee-headline">
+        <section ref={heroRef} className="hero-stage mb-6 rounded-2xl px-6 py-5 sm:px-7">
+          <h1 data-hero-animate className="hero-headline">
             My Bookings
           </h1>
           <p
             data-hero-animate
-            className="mt-2 text-sm sm:text-base"
+            className="mt-1.5 text-sm sm:text-base"
             style={{ color: 'var(--color-ink-2)' }}
           >
-            Your reserved ticket stubs. Cancel any confirmed seat before doors open.
+            View your reserved tickets and cancel confirmed bookings before an event starts.
           </p>
         </section>
 

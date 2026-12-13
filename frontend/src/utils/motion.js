@@ -160,15 +160,21 @@ export function pressButtonFeedback(buttonEl, isDown) {
   }
 }
 
-export function animateSeatCounter(badgeEl, numberEl, fromSeats, toSeats) {
-  if (!badgeEl || !numberEl || fromSeats === toSeats || !shouldAnimate()) return () => {}
+function formatAnimatedSeatLabel(count) {
+  if (count <= 0) return 'Sold out'
+  if (count <= 5) return `Only ${count} left`
+  return `${count} seats left`
+}
+
+export function animateSeatCounter(badgeEl, fromSeats, toSeats) {
+  if (!badgeEl || fromSeats === toSeats || !shouldAnimate()) return () => {}
 
   const counter = { value: fromSeats }
   const tl = gsap.timeline()
 
   tl.fromTo(
     badgeEl,
-    { scale: 1.2 },
+    { scale: 1.18 },
     { scale: 1, duration: 0.45, ease: 'back.out(2.4)', clearProps: 'transform' },
     0,
   ).to(
@@ -178,13 +184,13 @@ export function animateSeatCounter(badgeEl, numberEl, fromSeats, toSeats) {
       duration: 0.38,
       ease: 'power2.out',
       onUpdate: () => {
-        if (numberEl) {
-          numberEl.textContent = String(Math.round(counter.value))
+        if (badgeEl) {
+          badgeEl.textContent = formatAnimatedSeatLabel(Math.round(counter.value))
         }
       },
       onComplete: () => {
-        if (numberEl) {
-          numberEl.textContent = String(toSeats)
+        if (badgeEl) {
+          badgeEl.textContent = formatAnimatedSeatLabel(toSeats)
         }
       },
     },
@@ -193,8 +199,8 @@ export function animateSeatCounter(badgeEl, numberEl, fromSeats, toSeats) {
 
   return () => {
     tl.kill()
-    if (numberEl) {
-      numberEl.textContent = String(toSeats)
+    if (badgeEl) {
+      badgeEl.textContent = formatAnimatedSeatLabel(toSeats)
     }
   }
 }
