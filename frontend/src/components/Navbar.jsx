@@ -1,6 +1,21 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { pressButtonFeedback } from '../utils/motion'
 import { ShowbyteMark } from './Icons'
+
+function getNavStyle(isActive) {
+  return isActive
+    ? {
+        backgroundColor: 'var(--color-accent-soft)',
+        borderColor: 'var(--color-accent-border)',
+        color: 'var(--color-accent)',
+        fontWeight: 600,
+      }
+    : {
+        borderColor: 'transparent',
+        color: 'var(--color-ink-2)',
+      }
+}
 
 export function Navbar() {
   const { user, isAdmin, logout } = useAuth()
@@ -13,7 +28,7 @@ export function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-20 border-b backdrop-blur-xs"
+      className="sticky top-0 z-30 border-b backdrop-blur-md"
       style={{
         backgroundColor: 'var(--color-header-bg)',
         borderColor: 'var(--color-rule)',
@@ -22,7 +37,7 @@ export function Navbar() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight"
+          className="inline-flex min-h-[44px] items-center gap-2.5"
           style={{ color: 'var(--color-ink)' }}
         >
           <span
@@ -34,54 +49,30 @@ export function Navbar() {
           >
             <ShowbyteMark className="h-5 w-5" />
           </span>
-          <span>Showbyte</span>
+          <span className="font-display text-2xl font-extrabold tracking-tight">Showbyte</span>
         </Link>
 
         <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1.5">
           <NavLink
             to="/"
             end
-            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-            style={({ isActive }) =>
-              isActive
-                ? {
-                    backgroundColor: 'var(--color-accent-soft)',
-                    color: 'var(--color-accent)',
-                    fontWeight: 600,
-                  }
-                : { color: 'var(--color-ink-2)' }
-            }
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors"
+            style={({ isActive }) => getNavStyle(isActive)}
           >
             Events
           </NavLink>
           <NavLink
             to="/bookings"
-            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-            style={({ isActive }) =>
-              isActive
-                ? {
-                    backgroundColor: 'var(--color-accent-soft)',
-                    color: 'var(--color-accent)',
-                    fontWeight: 600,
-                  }
-                : { color: 'var(--color-ink-2)' }
-            }
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors"
+            style={({ isActive }) => getNavStyle(isActive)}
           >
             My Bookings
           </NavLink>
           {isAdmin && (
             <NavLink
               to="/admin"
-              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-              style={({ isActive }) =>
-                isActive
-                  ? {
-                      backgroundColor: 'var(--color-accent-soft)',
-                      color: 'var(--color-accent)',
-                      fontWeight: 600,
-                    }
-                  : { color: 'var(--color-ink-2)' }
-              }
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors"
+              style={({ isActive }) => getNavStyle(isActive)}
             >
               Admin Console
             </NavLink>
@@ -100,6 +91,9 @@ export function Navbar() {
           <button
             type="button"
             onClick={handleLogout}
+            onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+            onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+            onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
             className="btn-secondary whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium"
           >
             Sign out

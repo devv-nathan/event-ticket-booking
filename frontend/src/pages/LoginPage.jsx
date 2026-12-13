@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ShowbyteMark, Spinner } from '../components/Icons'
+import { AuthMarqueeShell } from '../components/AuthMarqueeShell'
+import { Spinner } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
+import { pressButtonFeedback } from '../utils/motion'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -29,93 +31,86 @@ export function LoginPage() {
   }
 
   return (
-    <main className="app-shell flex items-center justify-center px-4 py-12">
-      <section className="surface-panel w-full max-w-md rounded-2xl p-8 shadow-sm">
-        <header className="mb-6">
-          <div className="mb-4 flex items-center gap-2.5">
-            <span
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg"
-              style={{
-                backgroundColor: 'var(--color-accent)',
-                color: 'var(--color-accent-ink)',
-              }}
-            >
-              <ShowbyteMark className="h-5 w-5" />
-            </span>
-            <span className="text-base font-bold" style={{ color: 'var(--color-ink)' }}>
-              Showbyte
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--color-ink)' }}>
-            Sign in to your account
-          </h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-            Browse upcoming events and manage your ticket bookings.
-          </p>
-        </header>
+    <AuthMarqueeShell
+      headline="Lights down. Curtain up."
+      tagline="Reserve front-row seats for concerts, conferences, sports, and theatre across the city."
+      stubTag="OPENING NIGHT"
+      stubTitle="Live Marquee Access"
+      stubDetail="Doors open nightly across Main Hall and Arena stages"
+    >
+      <header className="mb-6">
+        <h2 className="font-display text-3xl font-bold" style={{ color: 'var(--color-ink)' }}>
+          Sign in to your account
+        </h2>
+        <p className="mt-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+          Browse upcoming shows and pull up your ticket stubs.
+        </p>
+      </header>
 
-        {successMessage && (
-          <div role="status" className="alert-success mb-4">
-            {successMessage}
-          </div>
-        )}
+      {successMessage && (
+        <div role="status" className="alert-success mb-4">
+          {successMessage}
+        </div>
+      )}
 
-        {error && (
-          <div role="alert" className="alert-error mb-4">
-            {error}
-          </div>
-        )}
+      {error && (
+        <div role="alert" className="alert-error mb-4">
+          {error}
+        </div>
+      )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="login-email" className="field-label">
-              Email address
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="field-input mt-1"
-            />
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="login-email" className="field-label">
+            Email address
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="field-input mt-1"
+          />
+        </div>
 
-          <div>
-            <label htmlFor="login-password" className="field-label">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="field-input mt-1"
-            />
-          </div>
+        <div>
+          <label htmlFor="login-password" className="field-label">
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            className="field-input mt-1"
+          />
+        </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold"
-          >
-            {submitting && <Spinner className="h-4 w-4" />}
-            <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
-          </button>
-        </form>
+        <button
+          type="submit"
+          disabled={submitting}
+          onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+          onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+          onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
+          className="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold"
+        >
+          {submitting && <Spinner className="h-4 w-4" />}
+          <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
+        </button>
+      </form>
 
-        <footer className="mt-6 text-center text-sm" style={{ color: 'var(--color-ink-2)' }}>
-          New here?{' '}
-          <Link to="/register" className="font-semibold underline" style={{ color: 'var(--color-accent)' }}>
-            Create an account
-          </Link>
-        </footer>
-      </section>
-    </main>
+      <footer className="mt-6 text-center text-sm" style={{ color: 'var(--color-ink-2)' }}>
+        New here?{' '}
+        <Link to="/register" className="font-semibold underline" style={{ color: 'var(--color-accent)' }}>
+          Create an account
+        </Link>
+      </footer>
+    </AuthMarqueeShell>
   )
 }

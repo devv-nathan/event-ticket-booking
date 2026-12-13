@@ -1,53 +1,116 @@
+import { useEffect, useRef } from 'react'
 import { CATEGORY_BADGE_STYLES } from '../utils/categories'
-import { formatDateTime } from '../utils/date'
+import { formatDateParts, formatDateTime } from '../utils/date'
+import { animateSeatCounter, bindTicketInteraction } from '../utils/motion'
 import { formatPaise } from '../utils/price'
-import { CalendarIcon, MapPinIcon } from './Icons'
+import { MapPinIcon } from './Icons'
 
 export function EventCard({ event, children }) {
   const badgeStyle = CATEGORY_BADGE_STYLES[event.category] || CATEGORY_BADGE_STYLES.other
   const isSoldOut = event.seats_available <= 0
+  const dateParts = formatDateParts(event.date_time)
+
+  const cardRef = useRef(null)
+  const seatBadgeRef = useRef(null)
+  const prevSeatsRef = useRef(event.seats_available)
+
+  useEffect(() => {
+    return bindTicketInteraction(cardRef.current)
+  }, [])
+
+  useEffect(() => {
+    const prev = prevSeatsRef.current
+    const next = event.seats_available
+    if (prev !== next) {
+      prevSeatsRef.current = next
+      return animateSeatCounter(seatBadgeRef.current, prev, next)
+    }
+    return undefined
+  }, [event.seats_available])
 
   return (
-    <article className="card-interactive flex flex-col justify-between rounded-xl p-5">
-      <div className="min-w-0">
+    <article
+      ref={cardRef}
+      data-ticket-card
+      className="ticket-stub"
+    >
+      <div className="p-5 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
+            className="rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
             style={badgeStyle}
           >
             {event.category}
           </span>
-          <span className="font-mono text-xs font-medium" style={{ color: 'var(--color-ink-2)' }}>
+          <span className="font-mono text-xs font-semibold" style={{ color: 'var(--color-accent)' }}>
             {event.event_code}
           </span>
         </div>
 
-        <h2 className="mt-3 text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
-          {event.name}
-        </h2>
+        <div className="mt-4 flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h2
+              className="font-display text-2xl font-bold leading-tight"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              {event.name}
+            </h2>
+            <div className="mt-2.5 flex items-center gap-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+              <MapPinIcon className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 truncate">{event.venue}</span>
+            </div>
+            <p className="mt-1 text-xs tabular-nums" style={{ color: 'var(--color-muted)' }}>
+              {formatDateTime(event.date_time)}
+            </p>
+          </div>
 
-        <dl className="mt-2 space-y-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-          <div className="flex items-center gap-2">
-            <MapPinIcon className="h-4 w-4 shrink-0" />
-            <dd className="min-w-0 truncate">{event.venue}</dd>
-          </div>
-          <div className="flex items-center gap-2 text-xs">
-            <CalendarIcon className="h-4 w-4 shrink-0" />
-            <dd className="tabular-nums">{formatDateTime(event.date_time)}</dd>
-          </div>
-        </dl>
+          <time
+            dateTime={event.date_time}
+            aria-hidden="true"
+            className="ticket-date-stamp shrink-0 rounded-xl px-3 py-2 text-center tabular-nums"
+          >
+            <span
+              className="font-display block text-3xl font-extrabold leading-none"
+              style={{ color: 'var(--color-gold)' }}
+            >
+              {dateParts.day}
+            </span>
+            <span className="mt-1 block text-xs font-semibold" style={{ color: 'var(--color-ink)' }}>
+              {dateParts.monthYear}
+            </span>
+            <span className="mt-0.5 block font-mono text-xs" style={{ color: 'var(--color-ink-2)' }}>
+              {dateParts.time}
+            </span>
+          </time>
+        </div>
       </div>
 
-      <div className="mt-5 border-t pt-4" style={{ borderColor: 'var(--color-rule)' }}>
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="tabular-nums text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
-            {formatPaise(event.ticket_price)}
-          </span>
+      <div className="ticket-perforation" aria-hidden="true" />
+
+      <div className="p-5 pt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <span className="block text-xs font-medium" style={{ color: 'var(--color-muted)' }}>
+              Admit One
+            </span>
+            <span className="ticket-price">{formatPaise(event.ticket_price)}</span>
+          </div>
           <span
-            className="tabular-nums text-xs font-semibold"
-            style={{
-              color: isSoldOut ? 'var(--color-error-ink)' : 'var(--color-success-ink)',
-            }}
+            ref={seatBadgeRef}
+            className="tabular-nums rounded-full border px-2.5 py-1 text-xs font-semibold"
+            style={
+              isSoldOut
+                ? {
+                    backgroundColor: 'var(--color-error-bg)',
+                    borderColor: 'var(--color-error-border)',
+                    color: 'var(--color-error-ink)',
+                  }
+                : {
+                    backgroundColor: 'var(--color-success-bg)',
+                    borderColor: 'var(--color-success-border)',
+                    color: 'var(--color-success-ink)',
+                  }
+            }
           >
             {isSoldOut ? 'Sold out' : `${event.seats_available} seats left`}
           </span>

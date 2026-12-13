@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { formatDateTime } from '../utils/date'
+import { animateModalClose, animateModalOpen, pressButtonFeedback } from '../utils/motion'
 import { formatPaise } from '../utils/price'
 import { CalendarIcon, CloseIcon, MapPinIcon, Spinner } from './Icons'
 
@@ -9,25 +10,39 @@ export function BookTicketModal({ event, onClose, onBooked }) {
   const [ticketCountText, setTicketCountText] = useState('1')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
   const inputRef = useRef(null)
   const previousFocusRef = useRef(null)
+  const backdropRef = useRef(null)
+  const panelRef = useRef(null)
+  const closingRef = useRef(false)
+
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return
+    closingRef.current = true
+    animateModalClose(backdropRef.current, panelRef.current, () => {
+      onClose()
+    })
+  }, [onClose])
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement
     inputRef.current?.focus()
+    const stopOpenAnim = animateModalOpen(backdropRef.current, panelRef.current)
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         e.preventDefault()
-        onClose()
+        requestClose()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => {
+      stopOpenAnim()
       window.removeEventListener('keydown', handleKeyDown)
       previousFocusRef.current?.focus?.()
     }
-  }, [onClose])
+  }, [requestClose])
 
   const parsedCount = /^\d+$/.test(ticketCountText.trim()) ? Number(ticketCountText.trim()) : 0
   const previewTotal = parsedCount > 0 ? event.ticket_price * parsedCount : 0
@@ -67,56 +82,66 @@ export function BookTicketModal({ event, onClose, onBooked }) {
 
   return (
     <div
+      ref={backdropRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
-          onClose()
+          requestClose()
         }
       }}
-      className="fixed inset-0 z-40 grid place-items-center bg-black/50 px-4 py-6"
+      className="modal-backdrop fixed inset-0 z-40 grid place-items-center px-4 py-6"
     >
       <div
-        className="w-full max-w-md rounded-xl p-6 shadow-xl"
-        style={{
-          backgroundColor: 'var(--color-surface)',
-          color: 'var(--color-ink)',
-        }}
+        ref={panelRef}
+        className="modal-panel relative w-full max-w-md overflow-hidden rounded-2xl"
+        style={{ '--stub-notch-bg': 'var(--color-paper)' }}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="font-mono text-xs font-medium" style={{ color: 'var(--color-accent)' }}>
-              {event.event_code}
-            </p>
-            <h2 id="book-modal-title" className="mt-1 text-xl font-bold">
-              Book tickets: {event.name}
-            </h2>
-            <dl className="mt-2 space-y-1 text-xs" style={{ color: 'var(--color-ink-2)' }}>
-              <div className="flex items-center gap-1.5">
-                <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
-                <dd>{event.venue}</dd>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
-                <dd>{formatDateTime(event.date_time)}</dd>
-              </div>
-            </dl>
+        <div className="p-6 pb-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-mono text-xs font-semibold" style={{ color: 'var(--color-accent)' }}>
+                {event.event_code}
+              </p>
+              <h2 id="book-modal-title" className="font-display mt-1 text-2xl font-bold leading-tight">
+                Book tickets: {event.name}
+              </h2>
+              <dl className="mt-2.5 space-y-1 text-xs" style={{ color: 'var(--color-ink-2)' }}>
+                <div className="flex items-center gap-1.5">
+                  <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
+                  <dd>{event.venue}</dd>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                  <dd className="tabular-nums">{formatDateTime(event.date_time)}</dd>
+                </div>
+              </dl>
+            </div>
+            <button
+              type="button"
+              onClick={requestClose}
+              onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+              onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+              onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
+              aria-label="Close booking dialog"
+              className="btn-secondary inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+            >
+              <CloseIcon className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close booking dialog"
-            className="btn-secondary inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-          >
-            <CloseIcon className="h-4 w-4" />
-          </button>
         </div>
 
-        <form noValidate onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div className="ticket-perforation" aria-hidden="true" />
+
+        <form noValidate onSubmit={handleSubmit} className="space-y-4 p-6 pt-5">
           <dl
-            className="rounded-lg p-3 text-sm"
-            style={{ backgroundColor: 'var(--color-paper-2)', color: 'var(--color-ink-2)' }}
+            className="rounded-xl border p-3.5 text-sm"
+            style={{
+              backgroundColor: 'var(--color-paper-2)',
+              borderColor: 'var(--color-rule)',
+              color: 'var(--color-ink-2)',
+            }}
           >
             <div className="flex justify-between">
               <dt>Ticket price</dt>
@@ -126,7 +151,7 @@ export function BookTicketModal({ event, onClose, onBooked }) {
             </div>
             <div className="mt-1.5 flex justify-between">
               <dt>Seats available</dt>
-              <dd className="tabular-nums font-semibold" style={{ color: 'var(--color-ink)' }}>
+              <dd className="tabular-nums font-semibold" style={{ color: 'var(--color-gold)' }}>
                 {event.seats_available}
               </dd>
             </div>
@@ -150,15 +175,15 @@ export function BookTicketModal({ event, onClose, onBooked }) {
           </div>
 
           <div
-            className="flex items-center justify-between rounded-lg border px-4 py-3 text-sm"
+            className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm"
             style={{
               backgroundColor: 'var(--color-accent-soft)',
-              borderColor: 'var(--color-rule)',
+              borderColor: 'var(--color-accent-border)',
               color: 'var(--color-ink)',
             }}
           >
             <span className="font-medium">Total amount</span>
-            <span className="tabular-nums text-lg font-bold">
+            <span className="font-display tabular-nums text-2xl font-bold" style={{ color: 'var(--color-gold)' }}>
               {formatPaise(previewTotal)}
             </span>
           </div>
@@ -172,7 +197,10 @@ export function BookTicketModal({ event, onClose, onBooked }) {
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
+              onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+              onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+              onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
               className="btn-secondary rounded-lg px-4 py-2 text-sm font-medium"
             >
               Cancel
@@ -180,7 +208,10 @@ export function BookTicketModal({ event, onClose, onBooked }) {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
+              onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+              onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+              onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
+              className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold"
             >
               {submitting && <Spinner className="h-4 w-4" />}
               <span>{submitting ? 'Booking...' : 'Confirm booking'}</span>

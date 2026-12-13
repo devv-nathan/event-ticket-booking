@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookTicketModal } from '../components/BookTicketModal'
 import { EventCard } from '../components/EventCard'
@@ -7,6 +7,7 @@ import { Navbar } from '../components/Navbar'
 import { EventSkeletonGrid } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
 import { EVENT_CATEGORIES } from '../utils/categories'
+import { animateCardsOnScroll, animateHeroEntrance, pressButtonFeedback } from '../utils/motion'
 import { formatPaise, parseRupeesToPaise } from '../utils/price'
 
 const INITIAL_FILTERS = {
@@ -27,6 +28,18 @@ export function EventsPage() {
   const [error, setError] = useState('')
   const [bookingSuccess, setBookingSuccess] = useState('')
   const [selectedEvent, setSelectedEvent] = useState(null)
+
+  const heroRef = useRef(null)
+  const gridRef = useRef(null)
+
+  useEffect(() => {
+    return animateHeroEntrance(heroRef.current)
+  }, [])
+
+  useEffect(() => {
+    if (loading || events.length === 0) return undefined
+    return animateCardsOnScroll(gridRef.current)
+  }, [loading, events])
 
   const loadAllEvents = useCallback(async () => {
     setLoading(true)
@@ -114,16 +127,39 @@ export function EventsPage() {
     <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <section className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--color-ink)' }}>
-            Upcoming Events
-          </h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-            Explore live concerts, conferences, sports, and theatre events open for booking.
-          </p>
+        <section
+          ref={heroRef}
+          className="marquee-hero mb-6 flex flex-col justify-between gap-6 rounded-2xl p-6 sm:flex-row sm:items-end sm:p-8"
+        >
+          <div className="max-w-2xl">
+            <h1 data-hero-animate className="marquee-headline">
+              Upcoming Events
+            </h1>
+            <p
+              data-hero-animate
+              className="mt-2 text-sm sm:text-base"
+              style={{ color: 'var(--color-ink-2)' }}
+            >
+              Tonight on the marquee: live concerts, conferences, sports, and theatre ready for instant booking.
+            </p>
+          </div>
+          <div
+            data-hero-animate
+            className="ticket-date-stamp shrink-0 rounded-xl px-4 py-3 text-left sm:text-right"
+          >
+            <span
+              className="font-display block text-3xl font-extrabold leading-none tabular-nums"
+              style={{ color: 'var(--color-gold)' }}
+            >
+              {loading ? '--' : events.length}
+            </span>
+            <span className="mt-1 block text-xs font-medium" style={{ color: 'var(--color-ink-2)' }}>
+              Shows on bill
+            </span>
+          </div>
         </section>
 
-        <section className="surface-panel mb-8 rounded-xl p-5">
+        <section className="surface-panel mb-8 rounded-2xl p-5">
           <form onSubmit={handleSearchSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label htmlFor="filter-name" className="field-label">
@@ -232,6 +268,9 @@ export function EventsPage() {
             <div className="flex items-end gap-2 sm:col-span-2">
               <button
                 type="submit"
+                onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+                onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+                onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
                 className="btn-primary rounded-lg px-5 py-2 text-sm font-semibold"
               >
                 Search
@@ -239,6 +278,9 @@ export function EventsPage() {
               <button
                 type="button"
                 onClick={handleReset}
+                onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+                onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+                onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
                 className="btn-secondary rounded-lg px-4 py-2 text-sm font-medium"
               >
                 Reset
@@ -269,29 +311,32 @@ export function EventsPage() {
           <EventSkeletonGrid />
         ) : events.length === 0 ? (
           <div
-            className="rounded-xl border border-dashed px-6 py-12 text-center"
+            className="rounded-2xl border border-dashed px-6 py-12 text-center"
             style={{
               backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-muted)',
+              borderColor: 'var(--color-border-strong)',
             }}
           >
             <TicketIcon className="mx-auto h-8 w-8" />
-            <p className="mt-3 text-base font-semibold" style={{ color: 'var(--color-ink)' }}>
+            <p className="font-display mt-3 text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
               No upcoming events found
             </p>
             <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-              Adjust your search filters or reset them to browse everything available.
+              Adjust your search filters or reset them to browse everything on the marquee.
             </p>
             <button
               type="button"
               onClick={handleReset}
+              onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+              onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+              onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
               className="btn-secondary mt-4 inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium"
             >
               Show all upcoming events
             </button>
           </div>
         ) : (
-          <section className="events-grid">
+          <section ref={gridRef} className="events-grid">
             {events.map((evt) => {
               const isSoldOut = evt.seats_available <= 0
               const hasStarted = new Date(evt.date_time) <= new Date()
@@ -308,6 +353,9 @@ export function EventsPage() {
                     type="button"
                     disabled={bookDisabled}
                     onClick={() => setSelectedEvent(evt)}
+                    onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+                    onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+                    onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
                     className="btn-primary w-full rounded-lg px-4 py-2 text-sm font-semibold"
                   >
                     {buttonLabel}

@@ -12,6 +12,32 @@ export function formatDateTime(isoString) {
 }
 
 /**
+ * Extract structured local date/time parts for ticket-stub typographic stamps.
+ */
+export function formatDateParts(isoString) {
+  if (!isoString) {
+    return { day: '--', monthYear: '---', time: '--:--' }
+  }
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) {
+    return { day: '--', monthYear: '---', time: '--:--' }
+  }
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase()
+  const year = date.getFullYear()
+  const time = date.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+  return {
+    day,
+    monthYear: `${month} ${year}`,
+    time,
+  }
+}
+
+/**
  * Convert a local <input type="datetime-local"> string to UTC ISO-8601.
  */
 export function localInputToUtcIso(localValue) {

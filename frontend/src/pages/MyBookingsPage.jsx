@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarIcon, MapPinIcon, Spinner, TicketIcon } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
 import { BookingSkeletonList } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
 import { formatDateTime } from '../utils/date'
+import { animateCardsOnScroll, animateHeroEntrance, pressButtonFeedback } from '../utils/motion'
 import { formatPaise } from '../utils/price'
 
 export function MyBookingsPage() {
@@ -14,6 +15,18 @@ export function MyBookingsPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [cancellingId, setCancellingId] = useState(null)
+
+  const heroRef = useRef(null)
+  const listRef = useRef(null)
+
+  useEffect(() => {
+    return animateHeroEntrance(heroRef.current)
+  }, [])
+
+  useEffect(() => {
+    if (loading || bookings.length === 0) return undefined
+    return animateCardsOnScroll(listRef.current)
+  }, [loading, bookings])
 
   const loadBookings = useCallback(async () => {
     setLoading(true)
@@ -53,12 +66,16 @@ export function MyBookingsPage() {
     <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <section className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--color-ink)' }}>
+        <section ref={heroRef} className="marquee-hero mb-6 rounded-2xl p-6 sm:p-8">
+          <h1 data-hero-animate className="marquee-headline">
             My Bookings
           </h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-            Review your reservations and cancel confirmed tickets before an event begins.
+          <p
+            data-hero-animate
+            className="mt-2 text-sm sm:text-base"
+            style={{ color: 'var(--color-ink-2)' }}
+          >
+            Your reserved ticket stubs. Cancel any confirmed seat before doors open.
           </p>
         </section>
 
@@ -78,18 +95,18 @@ export function MyBookingsPage() {
           <BookingSkeletonList />
         ) : bookings.length === 0 ? (
           <div
-            className="rounded-xl border border-dashed px-6 py-12 text-center"
+            className="rounded-2xl border border-dashed px-6 py-12 text-center"
             style={{
               backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-muted)',
+              borderColor: 'var(--color-border-strong)',
             }}
           >
             <TicketIcon className="mx-auto h-8 w-8" />
-            <p className="mt-3 text-base font-semibold" style={{ color: 'var(--color-ink)' }}>
+            <p className="font-display mt-3 text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
               No bookings yet
             </p>
             <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-              Head over to the events dashboard to reserve tickets.
+              Head over to the events dashboard to reserve your first stub.
             </p>
             <Link
               to="/"
@@ -99,7 +116,7 @@ export function MyBookingsPage() {
             </Link>
           </div>
         ) : (
-          <section className="space-y-4">
+          <section ref={listRef} className="space-y-4">
             {bookings.map((booking) => {
               const eventNotStarted = new Date(booking.event.date_time) > new Date()
               const canCancel = booking.status === 'confirmed' && eventNotStarted
@@ -107,23 +124,26 @@ export function MyBookingsPage() {
               return (
                 <article
                   key={booking.id}
-                  className="card-interactive flex flex-col justify-between gap-4 rounded-xl p-5 sm:flex-row sm:items-center"
+                  data-ticket-card
+                  className="ticket-stub"
                 >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-medium" style={{ color: 'var(--color-ink-2)' }}>
+                  <div className="p-5 pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold" style={{ color: 'var(--color-accent)' }}>
                         {booking.event.event_code}
                       </span>
                       <span
-                        className="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
+                        className="rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
                         style={
                           booking.status === 'confirmed'
                             ? {
                                 backgroundColor: 'var(--color-success-bg)',
+                                borderColor: 'var(--color-success-border)',
                                 color: 'var(--color-success-ink)',
                               }
                             : {
                                 backgroundColor: 'var(--color-paper-2)',
+                                borderColor: 'var(--color-rule)',
                                 color: 'var(--color-ink-2)',
                               }
                         }
@@ -132,11 +152,11 @@ export function MyBookingsPage() {
                       </span>
                     </div>
 
-                    <h2 className="mt-2 text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
+                    <h2 className="font-display mt-2.5 text-2xl font-bold leading-tight" style={{ color: 'var(--color-ink)' }}>
                       {booking.event.name}
                     </h2>
 
-                    <dl className="mt-2 space-y-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+                    <dl className="mt-2.5 space-y-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
                       <div className="flex items-center gap-2">
                         <MapPinIcon className="h-4 w-4 shrink-0" />
                         <dd>{booking.event.venue}</dd>
@@ -154,16 +174,24 @@ export function MyBookingsPage() {
                     </dl>
                   </div>
 
-                  <div className="flex flex-col items-start gap-2 sm:items-end">
-                    <p className="tabular-nums text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
-                      {formatPaise(booking.total_price)}
-                    </p>
+                  <div className="ticket-perforation" aria-hidden="true" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 p-5 pt-4">
+                    <div>
+                      <span className="block text-xs font-medium" style={{ color: 'var(--color-muted)' }}>
+                        Total paid
+                      </span>
+                      <p className="ticket-price">{formatPaise(booking.total_price)}</p>
+                    </div>
                     {canCancel && (
                       <button
                         type="button"
                         disabled={cancellingId === booking.id}
                         onClick={() => handleCancel(booking.id)}
-                        className="btn-danger inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold"
+                        onPointerDown={(e) => pressButtonFeedback(e.currentTarget, true)}
+                        onPointerUp={(e) => pressButtonFeedback(e.currentTarget, false)}
+                        onPointerLeave={(e) => pressButtonFeedback(e.currentTarget, false)}
+                        className="btn-danger inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
                       >
                         {cancellingId === booking.id && <Spinner className="h-4 w-4" />}
                         <span>{cancellingId === booking.id ? 'Cancelling...' : 'Cancel booking'}</span>
