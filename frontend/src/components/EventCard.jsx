@@ -120,7 +120,7 @@ export function EventCard({ event, children }) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <h2
-                  className="font-display text-2xl font-bold leading-tight"
+                  className="font-display text-xl font-bold leading-snug"
                   style={{ color: 'var(--color-ink)' }}
                 >
                   {event.name}
@@ -140,7 +140,7 @@ export function EventCard({ event, children }) {
                 className="ticket-date-stamp shrink-0 rounded-xl px-3 py-2 text-center tabular-nums"
               >
                 <span
-                  className="font-display block text-3xl font-extrabold leading-none"
+                  className="font-display block text-2xl font-extrabold leading-none"
                   style={{ color: 'var(--color-gold)' }}
                 >
                   {dateParts.day}

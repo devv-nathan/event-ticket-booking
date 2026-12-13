@@ -111,8 +111,8 @@ export function MyBookingsPage() {
   return (
     <div ref={pageRef} className="app-shell">
       <Navbar />
-      <main className="mx-auto max-w-4xl px-4 pb-10 pt-5 sm:px-6">
-        <section ref={heroRef} className="hero-stage mb-6 rounded-2xl px-6 py-5 sm:px-7">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+        <section ref={heroRef} className="hero-stage mb-6 rounded-2xl p-6">
           <h1 ref={headlineRef} className="hero-headline">
             My Bookings
           </h1>

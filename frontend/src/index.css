@@ -1,7 +1,7 @@
 /* Hallmark · checked: 2026-12-13 · genre: atmospheric · scope: app
  * floor: 0 FAIL · tokens: OKLCH :root · focus: instant 3:1 · reduced-motion: yes
  * dismissed 70: EventsPage bookingSuccess fires only from BookTicketModal POST /api/events/:id/book callback
- * built: Showbyte dark box-office ticket architecture · v4.0.0 */
+ * built: Showbyte dark box-office ticket architecture · v4.1.0 */
 @import "tailwindcss";
 
 :root {
@@ -10,7 +10,8 @@
   --color-paper-2: oklch(15.5% 0.017 35);
   --color-surface: oklch(19% 0.018 36);
   --color-surface-elevated: oklch(22.5% 0.02 38);
-  --color-header-bg: oklch(14% 0.016 35 / 0.88);
+  --color-header-bg: oklch(12.5% 0.015 34 / 0.92);
+  --color-auth-surface: oklch(14.5% 0.016 35 / 0.86);
   --color-backdrop: oklch(7% 0.012 34 / 0.84);
   --color-pill-backdrop: oklch(12% 0.015 34 / 0.86);
 
@@ -70,13 +71,16 @@
   --cat-other-ink: oklch(84% 0.03 70);
   --cat-other-border: oklch(40% 0.025 52);
 
-  /* Fixed ambient blooms & pointer glow spot */
+  /* Fixed ambient blooms & video scrim */
   --bg-ambient-glow:
     radial-gradient(60% 35% at 12% 4%, oklch(30% 0.08 40 / 0.3), transparent 72%),
     radial-gradient(46% 28% at 88% 10%, oklch(26% 0.07 28 / 0.22), transparent 70%);
 
   --bg-hero-stage:
     linear-gradient(155deg, oklch(20.5% 0.03 38 / 0.94), oklch(14% 0.016 34 / 0.96));
+
+  --bg-video-scrim:
+    linear-gradient(180deg, oklch(8% 0.014 35 / 0.62), oklch(10% 0.015 35 / 0.84));
 
   --gradient-card-glow:
     radial-gradient(circle, oklch(75% 0.17 44 / 0.18), transparent 68%);
@@ -88,12 +92,12 @@
   /* Elevation shadows */
   --shadow-stub: 0 14px 32px -16px oklch(4% 0.01 34 / 0.85);
   --shadow-stub-hover: 0 22px 44px -18px oklch(4% 0.01 34 / 0.95);
-  --shadow-floating-nav: 0 18px 36px -14px oklch(3% 0.01 34 / 0.9);
+  --shadow-auth-card: 0 30px 70px -18px oklch(2% 0.01 34 / 0.95);
   --shadow-printer-slot: inset 0 2px 6px oklch(4% 0.01 34 / 0.9);
   --shadow-modal: 0 28px 60px -16px oklch(3% 0.01 34 / 0.95);
 
   /* Typography */
-  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -170,24 +174,14 @@ textarea:focus-visible {
   z-index: 1;
 }
 
-.floating-nav {
-  background-color: var(--color-header-bg);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-floating-nav);
-  backdrop-filter: blur(10px);
+.auth-video-scrim {
+  background-image: var(--bg-video-scrim);
 }
 
-.route-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  background-color: var(--color-paper);
-  border-top: 3px solid var(--color-accent);
-  border-bottom: 3px solid var(--color-accent);
-  transform: scaleY(0);
-  transform-origin: bottom center;
-  will-change: transform, opacity;
+.auth-card-surface {
+  background-color: var(--color-auth-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-auth-card);
 }
 
 /* Custom cursor overlay (desktop fine pointers only) */
@@ -233,26 +227,25 @@ textarea:focus-visible {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--color-rule);
-  border-top: 3px solid var(--color-accent);
   background-image: var(--bg-hero-stage);
   box-shadow: var(--shadow-stub);
 }
 
 .hero-headline {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.8vw, 3rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 
 .auth-hero-headline {
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4vw, 3rem);
+  font-size: clamp(2.1rem, 4.2vw, 2.95rem);
   font-weight: 800;
   line-height: 1.02;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 
@@ -277,7 +270,7 @@ textarea:focus-visible {
 .events-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 @media (min-width: 640px) {
@@ -380,41 +373,12 @@ textarea:focus-visible {
   }
 }
 
-.ticket-perforation-vertical {
-  position: relative;
-  width: 1px;
-  align-self: stretch;
-  border-left: 2px dashed var(--color-rule);
-}
-
-.ticket-perforation-vertical::before,
-.ticket-perforation-vertical::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
-  background-color: var(--stub-notch-bg, var(--color-paper));
-  border: 1px solid var(--color-rule);
-  pointer-events: none;
-}
-
-.ticket-perforation-vertical::before {
-  top: -9px;
-  transform: translateX(-50%);
-}
-
-.ticket-perforation-vertical::after {
-  bottom: -9px;
-  transform: translateX(-50%);
-}
-
 .ticket-price {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.4vw, 2.15rem);
-  font-weight: 700;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
@@ -598,8 +562,7 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .custom-cursor,
-  .route-curtain {
+  .custom-cursor {
     display: none !important;
   }
 

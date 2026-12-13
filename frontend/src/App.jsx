@@ -16,9 +16,7 @@ const AUTH_PATHS = new Set(['/login', '/register'])
 
 function RouteTransition({ children }) {
   const location = useLocation()
-  const scopeRef = useRef(null)
   const contentRef = useRef(null)
-  const curtainRef = useRef(null)
   const prevPathRef = useRef(location.pathname)
 
   useGSAP(
@@ -27,37 +25,25 @@ function RouteTransition({ children }) {
       const prevPath = prevPathRef.current
       prevPathRef.current = nextPath
 
-      if (!shouldAnimate() || !contentRef.current || !curtainRef.current) return
+      if (!shouldAnimate() || !contentRef.current) return
       if (AUTH_PATHS.has(prevPath) && AUTH_PATHS.has(nextPath)) return
 
-      const tl = gsap.timeline()
-      tl.set(curtainRef.current, { transformOrigin: 'bottom center', scaleY: 0, opacity: 1 })
-        .to(curtainRef.current, {
-          scaleY: 1,
-          duration: 0.16,
-          ease: 'power2.inOut',
-        })
-        .fromTo(
-          contentRef.current,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' },
-        )
-        .set(curtainRef.current, { transformOrigin: 'top center' }, '<')
-        .to(curtainRef.current, {
-          scaleY: 0,
-          duration: 0.26,
-          ease: 'power3.inOut',
-        })
+      gsap.fromTo(
+        contentRef.current,
+        { opacity: 0, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.24,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        },
+      )
     },
-    { scope: scopeRef, dependencies: [location.pathname] },
+    { scope: contentRef, dependencies: [location.pathname] },
   )
 
-  return (
-    <div ref={scopeRef}>
-      <div ref={curtainRef} aria-hidden="true" className="route-curtain" />
-      <div ref={contentRef}>{children}</div>
-    </div>
-  )
+  return <div ref={contentRef}>{children}</div>
 }
 
 export function AppRoutes() {
