@@ -9,11 +9,22 @@ class Base(DeclarativeBase):
     """Shared SQLAlchemy declarative base for ORM models."""
 
 
+def normalize_database_url(database_url: str) -> str:
+    """Normalize postgres:// and postgresql:// URLs to SQLAlchemy's psycopg v3 dialect."""
+    if database_url.startswith("postgres://"):
+        return "postgresql+psycopg://" + database_url[len("postgres://") :]
+    if database_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + database_url[len("postgresql://") :]
+    return database_url
+
+
 def build_engine(database_url: str) -> Engine:
     """Create a SQLAlchemy engine with dialect-specific concurrency/FK setup isolated here."""
-    if database_url.startswith("sqlite"):
+    normalized_url = normalize_database_url(database_url)
+
+    if normalized_url.startswith("sqlite"):
         engine = create_engine(
-            database_url,
+            normalized_url,
             connect_args={"check_same_thread": False, "timeout": 30},
         )
 
@@ -27,7 +38,7 @@ def build_engine(database_url: str) -> Engine:
 
         return engine
 
-    return create_engine(database_url, pool_pre_ping=True)
+    return create_engine(normalized_url, pool_pre_ping=True)
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
