@@ -91,6 +91,33 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
   - `POST /api/bookings/{id}/cancel`: Owner-only (`403` for any other user including admins), strictly before event start (`409` at/after start), idempotent via conditional `UPDATE ... WHERE status='confirmed'` (`409` on double cancel), atomically restoring `seats_available`.
   - `DELETE /api/events/{id}`: Rejected with `409` if the event has any associated bookings so booking history is never orphaned.
 
+## Deployment
+
+### Backend on Render + Neon PostgreSQL
+- **Root Directory**: `backend/`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**:
+  ```bash
+  uvicorn app.main:app --host 0.0.0.0 --port $PORT
+  ```
+- **Required Environment Variables**:
+  - `DATABASE_URL`: Neon PostgreSQL connection string (`postgres://` and `postgresql://` URLs are automatically normalized to `postgresql+psycopg://` in `app/core/database.py`; SQLite-only pragmas remain isolated to SQLite URLs).
+  - `JWT_SECRET_KEY`: Strong random secret (`>= 32` characters). When `ENV=production`, the app refuses to start if `JWT_SECRET_KEY` is missing, shorter than 32 characters, or matches placeholder/example values.
+  - `ADMIN_EMAIL` & `ADMIN_PASSWORD`: Used on startup (`lifespan`) to create tables and idempotently seed the initial admin account against an empty database.
+  - `CORS_ORIGINS`: Comma-separated allowed frontend origin(s), e.g., `https://your-app.vercel.app`.
+  - `ENV`: Set to `production`.
+  - `PYTHON_VERSION`: `3.11.0`.
+- **Optional Environment Variables**:
+  - `LOGIN_RATE_LIMIT_MAX_ATTEMPTS` (default `5`) and `LOGIN_RATE_LIMIT_WINDOW_SECONDS` (default `60`).
+- **Free-Tier Note**: Render's free web service tier spins down after periods of inactivity, so the first request after idle will experience a cold-start delay (typically 30–60 seconds).
+
+### Frontend on Vercel
+- **Root Directory**: `frontend/`
+- **Framework Preset**: Vite (`npm run build`, output directory `dist`)
+- **SPA Routing**: [frontend/vercel.json](frontend/vercel.json) rewrites all paths (`/(.*) -> /index.html`) so refreshing deep routes like `/bookings` or `/admin` does not return `404`.
+- **Required Environment Variable**:
+  - `VITE_API_BASE_URL`: Base URL of the deployed Render FastAPI service (without trailing slash).
+
 ## My AI Usage
 
 ### AI Tools Used
@@ -102,6 +129,7 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 - **Phase 2 (Event Management & Search)**: Used Antigravity to write boundary-tested Red test cases (`tests/test_events.py`) covering injectable UTC clocks, integer-paise validation, normalized unique `event_code` conflicts (`409`), partial `PUT` updates rejecting `seats_available`, and upcoming-only search filters, then implement the Phase 2 event modules.
 - **Phase 3 (Bookings, Seat Inventory & Cancellations)**: Used Antigravity to write Red tests (`tests/test_bookings.py`) including a 10-thread last-seat race test, diagnose SQLite read-to-write lock-upgrade deadlocks (`BEGIN IMMEDIATE` vs WAL + clearing read snapshots before conditional `UPDATE`), implement atomic booking/cancellation/add-seats transactions, and verify 20/20 consecutive concurrency stress runs.
 - **Phase 4 (React + Tailwind v4 SPA)**: Used Antigravity to configure FastAPI CORS (`test_cors.py`), verify the official Tailwind CSS v4 `@tailwindcss/vite` setup, and implement the frontend in 6 Red-Green vertical slices (price/date helpers, auth/route guards, upcoming events & search, ticket booking limits, My Bookings cancellation visibility, and Admin Console without `seats_available` on edit), plus extend GitHub Actions CI with `npm ci`, `npm test`, and `npm run build`.
+- **Phase 5 (Security Hardening & Deploy Prep)**: Used Antigravity to add Red-Green tests and implementations for IP login rate limiting (`429`), security response headers, production `JWT_SECRET_KEY` startup validation, Postgres URL normalization (`psycopg`), empty-DB startup seeding verification, `vercel.json` SPA rewrites, dependency audits (`pip-audit` & `npm audit`), and `pytest-cov` reporting.
 
 ### Reflection on AI Impact
 - AI accelerated initial setup, dependency curation, and CI configuration while preserving strict Red-Green-Refactor discipline—writing and verifying failing tests before adding production code. All generated files, dependency versions, and test outputs were directly inspected and executed locally.
