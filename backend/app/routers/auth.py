@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import extract_client_ip
 from app.schemas.auth import LoginRequest, LoginResponse, RegisterRequest, UserResponse
 from app.services.auth_service import (
     DuplicateEmailError,
@@ -25,8 +26,22 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> UserRes
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
-    """Authenticate user credentials and return a Bearer JWT."""
+def login(
+    payload: LoginRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> LoginResponse:
+    """Authenticate user credentials and return a Bearer JWT (rate-limited per IP)."""
+    rate_limiter = getattr(request.app.state, "login_rate_limiter", None)
+    if rate_limiter is not None:
+        allowed, retry_after = rate_limiter.check_and_record(extract_client_ip(request))
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many login attempts. Please try again later.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
     settings = get_settings()
     try:
         user, access_token = authenticate_user(
