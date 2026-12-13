@@ -1,9 +1,8 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Flip,
   gsap,
-  prefersReducedMotion,
   shouldAnimate,
   splitHeadlineReveal,
   useGSAP,
@@ -11,13 +10,9 @@ import {
 } from '../utils/motion'
 import { ShowbyteMark } from './Icons'
 
-const CONCERT_STAGE_VIDEO_URL = 'https://assets.mixkit.co/videos/11942/11942-720.mp4'
-const CONCERT_STAGE_POSTER_URL = 'https://assets.mixkit.co/videos/11942/11942-thumb-720-0.jpg'
-
 export function AuthCardLayout() {
   const location = useLocation()
   const isRegister = location.pathname === '/register'
-  const [videoReady, setVideoReady] = useState(false)
 
   const scopeRef = useRef(null)
   const headlineRef = useRef(null)
@@ -26,8 +21,6 @@ export function AuthCardLayout() {
   const loginTabRef = useRef(null)
   const registerTabRef = useRef(null)
   const prevPathRef = useRef(location.pathname)
-
-  const allowVideo = !prefersReducedMotion() && !/jsdom/i.test(navigator.userAgent || '')
 
   useGSAP(
     () => {
@@ -86,29 +79,9 @@ export function AuthCardLayout() {
   return (
     <main
       ref={scopeRef}
-      className="app-shell relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10 sm:px-6"
+      className="app-shell flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6"
     >
-      {allowVideo && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={CONCERT_STAGE_POSTER_URL}
-            onCanPlay={() => setVideoReady(true)}
-            className={`h-full w-full object-cover transition-opacity duration-700 ${
-              videoReady ? 'opacity-45' : 'opacity-25'
-            }`}
-          >
-            <source src={CONCERT_STAGE_VIDEO_URL} type="video/mp4" />
-          </video>
-          <div className="auth-video-scrim absolute inset-0" />
-        </div>
-      )}
-
-      <section className="auth-card-surface relative z-10 w-full max-w-md rounded-3xl p-8 sm:p-10">
+      <section className="surface-panel w-full max-w-md rounded-2xl p-6 sm:p-8">
         <header className="text-center">
           <div data-auth-intro className="inline-flex items-center justify-center gap-3">
             <span
@@ -136,7 +109,7 @@ export function AuthCardLayout() {
         <nav
           data-auth-intro
           aria-label="Authentication mode"
-          className="mt-7 grid grid-cols-2 rounded-xl border p-1"
+          className="mt-6 grid grid-cols-2 rounded-xl border p-1"
           style={{
             backgroundColor: 'var(--color-paper-2)',
             borderColor: 'var(--color-rule)',
@@ -183,7 +156,7 @@ export function AuthCardLayout() {
           </NavLink>
         </nav>
 
-        <div ref={panelRef} className="mt-7">
+        <div ref={panelRef} className="mt-6">
           <Outlet />
         </div>
       </section>

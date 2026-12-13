@@ -11,7 +11,6 @@
   --color-surface: oklch(19% 0.018 36);
   --color-surface-elevated: oklch(22.5% 0.02 38);
   --color-header-bg: oklch(12.5% 0.015 34 / 0.92);
-  --color-auth-surface: oklch(14.5% 0.016 35 / 0.86);
   --color-backdrop: oklch(7% 0.012 34 / 0.84);
   --color-pill-backdrop: oklch(12% 0.015 34 / 0.86);
 
@@ -79,9 +78,6 @@
   --bg-hero-stage:
     linear-gradient(155deg, oklch(20.5% 0.03 38 / 0.94), oklch(14% 0.016 34 / 0.96));
 
-  --bg-video-scrim:
-    linear-gradient(180deg, oklch(8% 0.014 35 / 0.62), oklch(10% 0.015 35 / 0.84));
-
   --gradient-card-glow:
     radial-gradient(circle, oklch(75% 0.17 44 / 0.18), transparent 68%);
 
@@ -92,12 +88,11 @@
   /* Elevation shadows */
   --shadow-stub: 0 14px 32px -16px oklch(4% 0.01 34 / 0.85);
   --shadow-stub-hover: 0 22px 44px -18px oklch(4% 0.01 34 / 0.95);
-  --shadow-auth-card: 0 30px 70px -18px oklch(2% 0.01 34 / 0.95);
   --shadow-printer-slot: inset 0 2px 6px oklch(4% 0.01 34 / 0.9);
   --shadow-modal: 0 28px 60px -16px oklch(3% 0.01 34 / 0.95);
 
   /* Typography */
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -172,16 +167,6 @@ textarea:focus-visible {
 .app-shell > * {
   position: relative;
   z-index: 1;
-}
-
-.auth-video-scrim {
-  background-image: var(--bg-video-scrim);
-}
-
-.auth-card-surface {
-  background-color: var(--color-auth-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-auth-card);
 }
 
 /* Custom cursor overlay (desktop fine pointers only) */
