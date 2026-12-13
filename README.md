@@ -2,6 +2,31 @@
 
 A full-stack Event Ticket Booking System built using Test-Driven Development (TDD), FastAPI, SQLAlchemy, and a React + Tailwind CSS single-page application.
 
+## Live demo
+
+- **Frontend (Vercel):** [https://event-ticket-booking-snowy.vercel.app](https://event-ticket-booking-snowy.vercel.app)
+- **API Docs (Swagger UI on Render):** [https://event-ticket-booking-nchi.onrender.com/docs](https://event-ticket-booking-nchi.onrender.com/docs)
+
+> **Cold-start note:** The backend runs on Render's free tier and spins down when idle, so the first request after inactivity can take up to a minute (the frontend displays a subtle wake-up notice automatically during slow responses).
+
+## Demo accounts
+
+| Role | Email | Password | Notes |
+| --- | --- | --- | --- |
+| Admin | `admin@gmail.com` | `incubyte` | Demo only (throwaway seeded account) |
+
+Reviewers can also register their own normal user account directly from the **Sign up** tab on the login screen (`/register`).
+
+## Screenshots
+
+### Authentication (Log in / Sign up)
+![Showbyte Login and Sign-Up Page](docs/screenshots/main.png)
+Centered authentication card with unified Log in / Sign up navigation over the animated dark ambient backdrop.
+
+### Upcoming Events Dashboard
+![Showbyte Upcoming Events Dashboard](docs/screenshots/home.png)
+Upcoming Events view featuring the 4-column search filter panel and perforated ticket-stub cards with category covers and live seat-status badges (`Only N left`, `Sold out`).
+
 ## Project Structure
 
 ```text
