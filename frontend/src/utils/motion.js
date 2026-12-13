@@ -1,14 +1,14 @@
+import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
+import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
 
-let pluginRegistered = false
-
-function ensureScrollTrigger() {
-  if (!pluginRegistered && typeof window !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger)
-    pluginRegistered = true
-  }
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip)
 }
+
+export { gsap, useGSAP, ScrollTrigger, SplitText, Flip }
 
 export function prefersReducedMotion() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -26,123 +26,75 @@ export function shouldAnimate() {
   return !prefersReducedMotion()
 }
 
-export function animateHeroEntrance(scopeEl, selector = '[data-hero-animate]') {
-  if (!scopeEl || !shouldAnimate()) return () => {}
-  const targets = scopeEl.querySelectorAll(selector)
-  if (!targets.length) return () => {}
-
-  const ctx = gsap.context(() => {
-    gsap.from(targets, {
-      y: 22,
-      opacity: 0,
-      duration: 0.62,
-      stagger: 0.08,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-    })
-  }, scopeEl)
-
-  return () => ctx.revert()
+export function supportsDesktopPointer() {
+  if (!shouldAnimate()) return false
+  return Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches)
 }
 
-export function animatePageEnter(pageEl) {
-  if (!pageEl || !shouldAnimate()) return () => {}
-
-  const ctx = gsap.context(() => {
-    gsap.fromTo(
-      pageEl,
-      { opacity: 0, y: 12 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.34,
-        ease: 'power2.out',
+export function splitHeadlineReveal(headingEl, delay = 0) {
+  if (!headingEl || !shouldAnimate()) return null
+  return SplitText.create(headingEl, {
+    type: 'words, chars',
+    aria: 'auto',
+    onSplit(self) {
+      return gsap.from(self.chars, {
+        y: 22,
+        opacity: 0,
+        rotateX: -24,
+        duration: 0.55,
+        stagger: 0.024,
+        delay,
+        ease: 'power3.out',
         clearProps: 'transform,opacity',
-      },
-    )
-  }, pageEl)
-
-  return () => ctx.revert()
+      })
+    },
+  })
 }
 
-export function animateCardsOnScroll(containerEl, selector = '[data-ticket-card]') {
-  if (!containerEl || !shouldAnimate()) return () => {}
-  const cards = Array.from(containerEl.querySelectorAll(selector))
-  if (!cards.length) return () => {}
+export function useMagneticPrimaryButtons(scopeRef, dependencies = []) {
+  useGSAP(
+    (_context, contextSafe) => {
+      if (!scopeRef?.current || !supportsDesktopPointer()) return undefined
+      const buttons = Array.from(scopeRef.current.querySelectorAll('.btn-primary'))
+      if (!buttons.length) return undefined
 
-  ensureScrollTrigger()
+      const cleanups = buttons.map((btn) => {
+        const moveX = gsap.quickTo(btn, 'x', { duration: 0.24, ease: 'power3.out' })
+        const moveY = gsap.quickTo(btn, 'y', { duration: 0.24, ease: 'power3.out' })
 
-  const ctx = gsap.context(() => {
-    gsap.set(cards, { opacity: 0, y: 26, scale: 0.975 })
-    ScrollTrigger.batch(cards, {
-      start: 'top 95%',
-      once: true,
-      batchMax: 6,
-      onEnter: (batch) => {
-        gsap.to(batch, {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.5,
-          stagger: 0.08,
-          ease: 'power3.out',
-          overwrite: 'auto',
-          clearProps: 'transform,opacity',
+        const onMove = contextSafe((e) => {
+          if (btn.disabled) return
+          const rect = btn.getBoundingClientRect()
+          const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)
+          const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)
+          moveX(Math.max(-6, Math.min(6, relX * 6)))
+          moveY(Math.max(-5, Math.min(5, relY * 5)))
         })
-      },
-    })
-    ScrollTrigger.refresh()
-  }, containerEl)
 
-  return () => ctx.revert()
-}
+        const onLeave = contextSafe(() => {
+          gsap.to(btn, {
+            x: 0,
+            y: 0,
+            duration: 0.4,
+            ease: 'elastic.out(1, 0.45)',
+            clearProps: 'transform',
+          })
+        })
 
-export function bindTicketInteraction(cardEl) {
-  if (!cardEl || !shouldAnimate()) return () => {}
-  const canHover = window.matchMedia?.('(hover: hover)').matches
+        btn.addEventListener('pointermove', onMove)
+        btn.addEventListener('pointerleave', onLeave)
+        return () => {
+          btn.removeEventListener('pointermove', onMove)
+          btn.removeEventListener('pointerleave', onLeave)
+        }
+      })
 
-  function onEnter() {
-    if (!canHover) return
-    gsap.to(cardEl, { y: -4, duration: 0.22, ease: 'power2.out', overwrite: 'auto' })
-  }
-
-  function onLeave() {
-    gsap.to(cardEl, {
-      y: 0,
-      scale: 1,
-      duration: 0.26,
-      ease: 'power2.out',
-      overwrite: 'auto',
-      clearProps: 'transform',
-    })
-  }
-
-  function onPointerDown(e) {
-    if (e.target.closest('button, a, input, select')) return
-    gsap.to(cardEl, { scale: 0.988, duration: 0.1, ease: 'power2.out', overwrite: 'auto' })
-  }
-
-  function onPointerUp() {
-    gsap.to(cardEl, {
-      scale: 1,
-      duration: 0.24,
-      ease: 'back.out(2)',
-      overwrite: 'auto',
-    })
-  }
-
-  cardEl.addEventListener('mouseenter', onEnter)
-  cardEl.addEventListener('mouseleave', onLeave)
-  cardEl.addEventListener('pointerdown', onPointerDown)
-  cardEl.addEventListener('pointerup', onPointerUp)
-
-  return () => {
-    cardEl.removeEventListener('mouseenter', onEnter)
-    cardEl.removeEventListener('mouseleave', onLeave)
-    cardEl.removeEventListener('pointerdown', onPointerDown)
-    cardEl.removeEventListener('pointerup', onPointerUp)
-    gsap.killTweensOf(cardEl)
-  }
+      return () => {
+        cleanups.forEach((fn) => fn())
+      }
+    },
+    { scope: scopeRef, dependencies, revertOnUpdate: true },
+  )
 }
 
 export function pressButtonFeedback(buttonEl, isDown) {
@@ -205,32 +157,6 @@ export function animateSeatCounter(badgeEl, fromSeats, toSeats) {
   }
 }
 
-export function animateModalOpen(backdropEl, panelEl) {
-  if (!backdropEl || !panelEl || !shouldAnimate()) return () => {}
-
-  const tl = gsap.timeline()
-  tl.fromTo(
-    backdropEl,
-    { opacity: 0 },
-    { opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'opacity' },
-    0,
-  ).fromTo(
-    panelEl,
-    { opacity: 0, y: 24, scale: 0.96 },
-    {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      duration: 0.34,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-    },
-    0.02,
-  )
-
-  return () => tl.kill()
-}
-
 export function animateModalClose(backdropEl, panelEl, onDone) {
   if (!backdropEl || !panelEl || !shouldAnimate()) {
     onDone()
@@ -238,11 +164,7 @@ export function animateModalClose(backdropEl, panelEl, onDone) {
   }
 
   const tl = gsap.timeline({ onComplete: onDone })
-  tl.to(
-    panelEl,
-    { opacity: 0, y: 14, scale: 0.97, duration: 0.19, ease: 'power2.in' },
-    0,
-  ).to(
+  tl.to(panelEl, { opacity: 0, y: 14, scale: 0.97, duration: 0.19, ease: 'power2.in' }, 0).to(
     backdropEl,
     { opacity: 0, duration: 0.19, ease: 'power2.in' },
     0,

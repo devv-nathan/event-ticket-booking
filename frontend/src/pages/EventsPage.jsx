@@ -5,9 +5,19 @@ import { EventCard } from '../components/EventCard'
 import { TicketIcon } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
 import { EventSkeletonGrid } from '../components/Skeletons'
+import { TearableTicketGraphic } from '../components/TearableTicketGraphic'
 import { useAuth } from '../context/AuthContext'
 import { EVENT_CATEGORIES } from '../utils/categories'
-import { animateCardsOnScroll, animateHeroEntrance, pressButtonFeedback } from '../utils/motion'
+import {
+  Flip,
+  gsap,
+  pressButtonFeedback,
+  ScrollTrigger,
+  shouldAnimate,
+  splitHeadlineReveal,
+  useGSAP,
+  useMagneticPrimaryButtons,
+} from '../utils/motion'
 import { formatPaise, parseRupeesToPaise } from '../utils/price'
 
 const INITIAL_FILTERS = {
@@ -30,17 +40,86 @@ export function EventsPage() {
   const [bookingSuccess, setBookingSuccess] = useState('')
   const [selectedEvent, setSelectedEvent] = useState(null)
 
+  const pageRef = useRef(null)
   const heroRef = useRef(null)
+  const headlineRef = useRef(null)
   const gridRef = useRef(null)
+  const flipStateRef = useRef(null)
+  const initialRevealedRef = useRef(false)
 
-  useEffect(() => {
-    return animateHeroEntrance(heroRef.current)
-  }, [])
+  useGSAP(
+    () => {
+      if (!shouldAnimate()) return undefined
+      const split = splitHeadlineReveal(headlineRef.current)
+      gsap.from('[data-hero-item]', {
+        y: 16,
+        opacity: 0,
+        duration: 0.48,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      })
+      return () => split?.revert?.()
+    },
+    { scope: heroRef },
+  )
 
-  useEffect(() => {
-    if (loading || events.length === 0) return undefined
-    return animateCardsOnScroll(gridRef.current)
-  }, [loading, events])
+  useGSAP(
+    () => {
+      if (!shouldAnimate() || loading || !gridRef.current) return undefined
+
+      if (flipStateRef.current) {
+        const pendingFlip = flipStateRef.current
+        flipStateRef.current = null
+        Flip.from(pendingFlip, {
+          duration: 0.44,
+          ease: 'power2.out',
+          stagger: 0.04,
+          simple: true,
+          targets: '[data-flip-card]',
+          onEnter: (els) =>
+            gsap.fromTo(
+              els,
+              { opacity: 0, scale: 0.94, y: 12 },
+              { opacity: 1, scale: 1, y: 0, duration: 0.35, clearProps: 'transform,opacity' },
+            ),
+          onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.18 }),
+        })
+        ScrollTrigger.refresh()
+        return undefined
+      }
+
+      const cards = gridRef.current.querySelectorAll('[data-flip-card]')
+      if (!cards.length) return undefined
+
+      if (!initialRevealedRef.current) {
+        initialRevealedRef.current = true
+        gsap.set(cards, { opacity: 0, y: 24, scale: 0.97 })
+        ScrollTrigger.batch(cards, {
+          start: 'top 95%',
+          once: true,
+          refreshPriority: 1,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.48,
+              stagger: 0.07,
+              ease: 'power3.out',
+              overwrite: 'auto',
+              clearProps: 'transform,opacity',
+            })
+          },
+        })
+        ScrollTrigger.refresh()
+      }
+      return undefined
+    },
+    { scope: gridRef, dependencies: [events, loading] },
+  )
+
+  useMagneticPrimaryButtons(pageRef, [events, loading])
 
   const loadAllEvents = useCallback(async () => {
     setLoading(true)
@@ -61,6 +140,14 @@ export function EventsPage() {
 
   function handleFilterChange(field, value) {
     setFilters((prev) => ({ ...prev, [field]: value }))
+  }
+
+  function captureGridFlipState() {
+    if (!shouldAnimate() || !gridRef.current) return
+    const cards = gridRef.current.querySelectorAll('[data-flip-card]')
+    if (cards.length) {
+      flipStateRef.current = Flip.getState(cards)
+    }
   }
 
   async function handleSearchSubmit(event) {
@@ -89,10 +176,12 @@ export function EventsPage() {
 
     const queryString = params.toString()
     if (!queryString) {
+      captureGridFlipState()
       await loadAllEvents()
       return
     }
 
+    captureGridFlipState()
     setLoading(true)
     try {
       const data = await authorizedRequest(`/api/events/search?${queryString}`)
@@ -107,6 +196,7 @@ export function EventsPage() {
   async function handleReset() {
     setFilters(INITIAL_FILTERS)
     setBookingSuccess('')
+    captureGridFlipState()
     await loadAllEvents()
   }
 
@@ -118,7 +208,6 @@ export function EventsPage() {
           : evt,
       ),
     )
-    setSelectedEvent(null)
     setBookingSuccess(
       `Booking confirmed! Reserved ${booking.tickets} ticket(s) for ${booking.event.name} (${formatPaise(booking.total_price)}).`,
     )
@@ -130,31 +219,34 @@ export function EventsPage() {
     : `${events.length} upcoming ${events.length === 1 ? 'event' : 'events'}`
 
   return (
-    <div className="app-shell">
+    <div ref={pageRef} className="app-shell">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6">
         <section
           ref={heroRef}
           className="hero-stage mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-6 py-5"
         >
-          <div>
-            <h1 data-hero-animate className="hero-headline">
+          <div className="min-w-0">
+            <h1 ref={headlineRef} className="hero-headline">
               Upcoming Events
             </h1>
             <p
-              data-hero-animate
+              data-hero-item
               className="mt-1.5 text-sm sm:text-base"
               style={{ color: 'var(--color-ink-2)' }}
             >
               Book tickets to concerts, conferences, sports and theatre.
             </p>
           </div>
-          <div
-            data-hero-animate
-            className="ticket-date-stamp shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold tabular-nums"
-            style={{ color: 'var(--color-gold)' }}
-          >
-            {eventCountLabel}
+
+          <div data-hero-item className="flex items-center gap-4">
+            <div
+              className="ticket-date-stamp shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold tabular-nums"
+              style={{ color: 'var(--color-gold)' }}
+            >
+              {eventCountLabel}
+            </div>
+            <TearableTicketGraphic variant="compact" />
           </div>
         </section>
 

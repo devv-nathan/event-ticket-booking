@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AuthSplitShell } from '../components/AuthSplitShell'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Spinner } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
 import { pressButtonFeedback } from '../utils/motion'
@@ -31,32 +30,24 @@ export function LoginPage() {
   }
 
   return (
-    <AuthSplitShell
-      headline="Reserve your seats."
-      tagline="Book tickets to concerts, conferences, sports and theatre."
-    >
-      <header className="mb-6">
-        <h2 className="font-display text-3xl font-bold" style={{ color: 'var(--color-ink)' }}>
-          Sign in to your account
-        </h2>
-        <p className="mt-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-          Enter your email and password to browse upcoming events.
-        </p>
-      </header>
+    <section aria-labelledby="auth-login-heading">
+      <h2 id="auth-login-heading" className="font-display text-2xl font-bold" style={{ color: 'var(--color-ink)' }}>
+        Sign in to your account
+      </h2>
 
       {successMessage && (
-        <div role="status" className="alert-success mb-4">
+        <div role="status" className="alert-success mt-4">
           {successMessage}
         </div>
       )}
 
       {error && (
-        <div role="alert" className="alert-error mb-4">
+        <div role="alert" className="alert-error mt-4">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div>
           <label htmlFor="login-email" className="field-label">
             Email address
@@ -101,13 +92,6 @@ export function LoginPage() {
           <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
         </button>
       </form>
-
-      <footer className="mt-6 text-center text-sm" style={{ color: 'var(--color-ink-2)' }}>
-        New here?{' '}
-        <Link to="/register" className="font-semibold underline" style={{ color: 'var(--color-accent)' }}>
-          Create an account
-        </Link>
-      </footer>
-    </AuthSplitShell>
+    </section>
   )
 }

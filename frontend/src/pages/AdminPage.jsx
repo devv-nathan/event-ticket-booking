@@ -5,7 +5,15 @@ import { EventSkeletonGrid } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORY_BADGE_STYLES, EVENT_CATEGORIES } from '../utils/categories'
 import { formatDateTime, localInputToUtcIso, utcIsoToLocalInput } from '../utils/date'
-import { animateCardsOnScroll, animateHeroEntrance, pressButtonFeedback } from '../utils/motion'
+import {
+  gsap,
+  pressButtonFeedback,
+  ScrollTrigger,
+  shouldAnimate,
+  splitHeadlineReveal,
+  useGSAP,
+  useMagneticPrimaryButtons,
+} from '../utils/motion'
 import { formatPaise, paiseToRupeesText, parseRupeesToPaise } from '../utils/price'
 
 const EMPTY_CREATE_FORM = {
@@ -154,17 +162,55 @@ export function AdminPage() {
   const [addingSeatsId, setAddingSeatsId] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
 
+  const pageRef = useRef(null)
   const heroRef = useRef(null)
+  const headlineRef = useRef(null)
   const listRef = useRef(null)
 
-  useEffect(() => {
-    return animateHeroEntrance(heroRef.current)
-  }, [])
+  useGSAP(
+    () => {
+      if (!shouldAnimate()) return undefined
+      const split = splitHeadlineReveal(headlineRef.current)
+      gsap.from('[data-hero-item]', {
+        y: 16,
+        opacity: 0,
+        duration: 0.48,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      })
+      return () => split?.revert?.()
+    },
+    { scope: heroRef },
+  )
 
-  useEffect(() => {
-    if (loading || events.length === 0) return undefined
-    return animateCardsOnScroll(listRef.current)
-  }, [loading, events])
+  useGSAP(
+    () => {
+      if (!shouldAnimate() || loading || !listRef.current) return undefined
+      const cards = listRef.current.querySelectorAll('[data-ticket-card]')
+      if (!cards.length) return undefined
+
+      gsap.set(cards, { opacity: 0, y: 22 })
+      ScrollTrigger.batch(cards, {
+        start: 'top 95%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          })
+        },
+      })
+      ScrollTrigger.refresh()
+      return undefined
+    },
+    { scope: listRef, dependencies: [events, loading] },
+  )
+
+  useMagneticPrimaryButtons(pageRef, [events, loading, editingEventId])
 
   const loadEvents = useCallback(async () => {
     setLoading(true)
@@ -333,15 +379,15 @@ export function AdminPage() {
   }
 
   return (
-    <div className="app-shell">
+    <div ref={pageRef} className="app-shell">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6">
         <section ref={heroRef} className="hero-stage mb-6 rounded-2xl px-6 py-5 sm:px-7">
-          <h1 data-hero-animate className="hero-headline">
+          <h1 ref={headlineRef} className="hero-headline">
             Admin Console
           </h1>
           <p
-            data-hero-animate
+            data-hero-item
             className="mt-1.5 max-w-2xl text-sm sm:text-base"
             style={{ color: 'var(--color-ink-2)' }}
           >

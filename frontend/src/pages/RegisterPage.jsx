@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AuthSplitShell } from '../components/AuthSplitShell'
+import { useNavigate } from 'react-router-dom'
 import { Spinner } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
 import { pressButtonFeedback } from '../utils/motion'
@@ -33,26 +32,18 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthSplitShell
-      headline="Join Showbyte."
-      tagline="Book tickets to concerts, conferences, sports and theatre, and manage every booking in one place."
-    >
-      <header className="mb-6">
-        <h2 className="font-display text-3xl font-bold" style={{ color: 'var(--color-ink)' }}>
-          Create your account
-        </h2>
-        <p className="mt-1.5 text-sm" style={{ color: 'var(--color-ink-2)' }}>
-          Fill in your details below to start booking upcoming events.
-        </p>
-      </header>
+    <section aria-labelledby="auth-register-heading">
+      <h2 id="auth-register-heading" className="font-display text-2xl font-bold" style={{ color: 'var(--color-ink)' }}>
+        Create your account
+      </h2>
 
       {error && (
-        <div role="alert" className="alert-error mb-4">
+        <div role="alert" className="alert-error mt-4">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div>
           <label htmlFor="register-name" className="field-label">
             Full name
@@ -118,13 +109,6 @@ export function RegisterPage() {
           <span>{submitting ? 'Creating account...' : 'Create account'}</span>
         </button>
       </form>
-
-      <footer className="mt-6 text-center text-sm" style={{ color: 'var(--color-ink-2)' }}>
-        Already registered?{' '}
-        <Link to="/login" className="font-semibold underline" style={{ color: 'var(--color-accent)' }}>
-          Sign in
-        </Link>
-      </footer>
-    </AuthSplitShell>
+    </section>
   )
 }

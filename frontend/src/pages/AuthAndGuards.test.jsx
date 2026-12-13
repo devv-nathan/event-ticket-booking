@@ -119,5 +119,10 @@ describe('Auth pages and route guards', () => {
 
     expect(await screen.findByRole('heading', { name: /sign in/i })).toBeInTheDocument()
     expect(screen.getByText(/account created/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: /sign up/i }))
+    expect(await screen.findByRole('heading', { name: /create your account/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: /log in/i }))
+    expect(await screen.findByRole('heading', { name: /sign in/i })).toBeInTheDocument()
   })
 })

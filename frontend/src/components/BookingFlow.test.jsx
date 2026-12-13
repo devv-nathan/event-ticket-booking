@@ -147,6 +147,11 @@ describe('Ticket booking controls and limits', () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ tickets: 2 })
     expect(await screen.findByText(/only 1 left/i)).toBeInTheDocument()
     expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /ticket issued/i })).toBeInTheDocument()
+    expect(screen.getByText(/remaining seats: 1/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /done/i }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('shows skeleton cards while loading, focuses modal input, and closes on Escape', async () => {
