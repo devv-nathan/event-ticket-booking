@@ -188,4 +188,55 @@ describe('Admin Console event and seat management', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/existing bookings/i)
     expect(screen.getByText('Dev Summit')).toBeInTheDocument()
   })
+
+  it('disables add-seats and delete buttons while requests are in flight', async () => {
+    let resolveAddSeats
+    let resolveDelete
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([ADMIN_EVENT]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveAddSeats = resolve
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveDelete = resolve
+          }),
+      )
+
+    const user = userEvent.setup()
+    renderAdminConsole()
+
+    expect(await screen.findByText('Dev Summit')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/add seats for conf-1/i), '10')
+    const addSeatsBtn = screen.getByRole('button', { name: /add seats/i })
+    await user.click(addSeatsBtn)
+    expect(addSeatsBtn).toBeDisabled()
+
+    resolveAddSeats(
+      new Response(JSON.stringify({ ...ADMIN_EVENT, seats_available: 110 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    expect(await screen.findByText(/110 seats available/i)).toBeInTheDocument()
+
+    const deleteBtn = screen.getByRole('button', { name: /delete/i })
+    await user.click(deleteBtn)
+    expect(deleteBtn).toBeDisabled()
+
+    resolveDelete(new Response(null, { status: 204 }))
+    await waitFor(() => {
+      expect(screen.queryByText('Dev Summit')).not.toBeInTheDocument()
+    })
+  })
 })

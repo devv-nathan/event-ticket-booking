@@ -135,4 +135,27 @@ describe('My Bookings page and cancellation rules', () => {
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument()
     expect(screen.getByText('cancelled')).toBeInTheDocument()
   })
+
+  it('shows skeleton cards while loading My Bookings', async () => {
+    let resolveBookings
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveBookings = resolve
+        }),
+    )
+
+    renderBookingsPage()
+
+    const loadingStatus = screen.getByRole('status', { name: /loading your bookings/i })
+    expect(loadingStatus.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+
+    resolveBookings(
+      new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    expect(await screen.findByText(/no bookings yet/i)).toBeInTheDocument()
+  })
 })

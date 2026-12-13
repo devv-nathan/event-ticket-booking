@@ -145,4 +145,37 @@ describe('Ticket booking controls and limits', () => {
     expect(await screen.findByText(/1 seats left/i)).toBeInTheDocument()
     expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument()
   })
+
+  it('shows skeleton cards while loading, focuses modal input, and closes on Escape', async () => {
+    let resolveEvents
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveEvents = resolve
+        }),
+    )
+
+    const user = userEvent.setup()
+    renderDashboard()
+
+    const loadingStatus = screen.getByRole('status', { name: /loading upcoming events/i })
+    expect(loadingStatus.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+
+    resolveEvents(
+      new Response(JSON.stringify([BOOKABLE_EVENTS[0]]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    const bookBtn = await screen.findByRole('button', { name: /book/i })
+    await user.click(bookBtn)
+
+    const ticketInput = screen.getByLabelText(/number of tickets/i)
+    expect(ticketInput).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(bookBtn).toHaveFocus()
+  })
 })
