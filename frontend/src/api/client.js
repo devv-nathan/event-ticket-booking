@@ -1,4 +1,47 @@
 const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
+const SLOW_REQUEST_DELAY_MS = 4000
+
+let activeRequests = 0
+let slowTimer = null
+let isSlowActive = false
+const slowListeners = new Set()
+
+function notifySlowListeners(nextState) {
+  if (isSlowActive === nextState) return
+  isSlowActive = nextState
+  slowListeners.forEach((listener) => listener(nextState))
+}
+
+export function subscribeSlowRequests(listener) {
+  slowListeners.add(listener)
+  listener(isSlowActive)
+  return () => {
+    slowListeners.delete(listener)
+  }
+}
+
+function beginRequestTracking() {
+  activeRequests += 1
+  if (activeRequests === 1 && !slowTimer) {
+    slowTimer = setTimeout(() => {
+      slowTimer = null
+      if (activeRequests > 0) {
+        notifySlowListeners(true)
+      }
+    }, SLOW_REQUEST_DELAY_MS)
+  }
+}
+
+function endRequestTracking() {
+  activeRequests = Math.max(0, activeRequests - 1)
+  if (activeRequests === 0) {
+    if (slowTimer) {
+      clearTimeout(slowTimer)
+      slowTimer = null
+    }
+    notifySlowListeners(false)
+  }
+}
 
 export function getApiBaseUrl() {
   return (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '')
@@ -28,7 +71,8 @@ function extractErrorMessage(data, fallback) {
 }
 
 /**
- * Centralized JSON fetch wrapper attaching Bearer JWT and signing out on expired/invalid 401.
+ * Centralized JSON fetch wrapper attaching Bearer JWT, tracking >4s cold starts,
+ * and signing out on expired/invalid 401 responses.
  */
 export async function apiRequest(
   path,
@@ -42,33 +86,38 @@ export async function apiRequest(
     headers.Authorization = `Bearer ${token}`
   }
 
-  const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  beginRequestTracking()
+  try {
+    const response = await fetch(`${getApiBaseUrl()}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
 
-  if (response.status === 204) {
-    return null
-  }
-
-  let data = null
-  const text = await response.text()
-  if (text) {
-    try {
-      data = JSON.parse(text)
-    } catch {
-      data = null
+    if (response.status === 204) {
+      return null
     }
-  }
 
-  if (!response.ok) {
-    if (response.status === 401 && token && typeof onUnauthorized === 'function') {
-      onUnauthorized()
+    let data = null
+    const text = await response.text()
+    if (text) {
+      try {
+        data = JSON.parse(text)
+      } catch {
+        data = null
+      }
     }
-    const message = extractErrorMessage(data, `Request failed (${response.status})`)
-    throw new ApiError(message, response.status, data)
-  }
 
-  return data
+    if (!response.ok) {
+      if (response.status === 401 && token && typeof onUnauthorized === 'function') {
+        onUnauthorized()
+      }
+      const message = extractErrorMessage(data, `Request failed (${response.status})`)
+      throw new ApiError(message, response.status, data)
+    }
+
+    return data
+  } finally {
+    endRequestTracking()
+  }
 }

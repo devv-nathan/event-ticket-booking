@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Spinner } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
+import { BookingSkeletonList } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
 import { formatDateTime } from '../utils/date'
 import { formatPaise } from '../utils/price'
@@ -77,9 +79,7 @@ export function MyBookingsPage() {
         )}
 
         {loading ? (
-          <p role="status" className="py-12 text-center text-sm font-medium text-slate-500">
-            Loading your bookings...
-          </p>
+          <BookingSkeletonList />
         ) : bookings.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center">
             <p className="text-base font-semibold text-slate-700">No bookings yet</p>
@@ -138,9 +138,10 @@ export function MyBookingsPage() {
                         type="button"
                         disabled={cancellingId === booking.id}
                         onClick={() => handleCancel(booking.id)}
-                        className="btn-transition rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn-transition inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        {cancellingId === booking.id ? 'Cancelling...' : 'Cancel booking'}
+                        {cancellingId === booking.id && <Spinner className="h-4 w-4" />}
+                        <span>{cancellingId === booking.id ? 'Cancelling...' : 'Cancel booking'}</span>
                       </button>
                     )}
                   </div>

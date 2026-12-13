@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { BookTicketModal } from '../components/BookTicketModal'
 import { EventCard } from '../components/EventCard'
 import { Navbar } from '../components/Navbar'
+import { EventSkeletonGrid } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
 import { EVENT_CATEGORIES } from '../utils/categories'
 import { formatPaise, parseRupeesToPaise } from '../utils/price'
@@ -265,9 +266,7 @@ export function EventsPage() {
         )}
 
         {loading ? (
-          <p role="status" className="py-12 text-center text-sm font-medium text-slate-500">
-            Loading upcoming events...
-          </p>
+          <EventSkeletonGrid />
         ) : events.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center">
             <p className="text-base font-semibold text-slate-700">No upcoming events found</p>

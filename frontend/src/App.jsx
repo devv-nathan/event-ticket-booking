@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ColdStartNotice } from './components/ColdStartNotice'
 import { AdminRoute, GuestOnlyRoute, ProtectedRoute } from './components/RouteGuards'
 import { AuthProvider } from './context/AuthContext'
 import { AdminPage } from './pages/AdminPage'
@@ -9,7 +10,9 @@ import { RegisterPage } from './pages/RegisterPage'
 
 export function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <ColdStartNotice />
+      <Routes>
       <Route
         path="/login"
         element={
@@ -51,7 +54,8 @@ export function AppRoutes() {
         }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </>
   )
 }
 

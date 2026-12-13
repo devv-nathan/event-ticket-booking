@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Spinner } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
+import { EventSkeletonGrid } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
 import { EVENT_CATEGORIES } from '../utils/categories'
 import { formatDateTime, localInputToUtcIso, utcIsoToLocalInput } from '../utils/date'
@@ -151,6 +153,8 @@ export function AdminPage() {
   const [savingEdit, setSavingEdit] = useState(false)
 
   const [seatInputs, setSeatInputs] = useState({})
+  const [addingSeatsId, setAddingSeatsId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
 
   const loadEvents = useCallback(async () => {
     setLoading(true)
@@ -287,6 +291,7 @@ export function AdminPage() {
       return
     }
 
+    setAddingSeatsId(evt.id)
     try {
       const updated = await authorizedRequest(`/api/events/${evt.id}/add-seats`, {
         method: 'POST',
@@ -297,18 +302,23 @@ export function AdminPage() {
       setNotice(`Added ${rawSeats} seats to ${evt.event_code}.`)
     } catch (err) {
       setError(err.message || 'Could not add seats')
+    } finally {
+      setAddingSeatsId(null)
     }
   }
 
   async function handleDelete(evt) {
     setError('')
     setNotice('')
+    setDeletingId(evt.id)
     try {
       await authorizedRequest(`/api/events/${evt.id}`, { method: 'DELETE' })
       setEvents((prev) => prev.filter((item) => item.id !== evt.id))
       setNotice(`Deleted event ${evt.event_code}.`)
     } catch (err) {
       setError(err.message || 'Could not delete event')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -353,9 +363,10 @@ export function AdminPage() {
             <button
               type="submit"
               disabled={creating}
-              className="btn-transition rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="btn-transition inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {creating ? 'Creating...' : 'Create event'}
+              {creating && <Spinner className="h-4 w-4" />}
+              <span>{creating ? 'Creating...' : 'Create event'}</span>
             </button>
           </form>
         </section>
@@ -390,9 +401,10 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="btn-transition rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="btn-transition inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {savingEdit ? 'Saving...' : 'Save changes'}
+                {savingEdit && <Spinner className="h-4 w-4" />}
+                <span>{savingEdit ? 'Saving...' : 'Save changes'}</span>
               </button>
             </form>
           </section>
@@ -401,9 +413,7 @@ export function AdminPage() {
         <section className="space-y-4">
           <h2 className="text-xl font-bold text-slate-900">Manage Upcoming Events</h2>
           {loading ? (
-            <p role="status" className="py-8 text-center text-sm text-slate-500">
-              Loading events...
-            </p>
+            <EventSkeletonGrid count={3} />
           ) : events.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-10 text-center text-sm text-slate-500">
               No upcoming events yet. Create one above.
@@ -455,9 +465,11 @@ export function AdminPage() {
                     />
                     <button
                       type="submit"
-                      className="btn-transition rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
+                      disabled={addingSeatsId === evt.id}
+                      className="btn-transition inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Add seats
+                      {addingSeatsId === evt.id && <Spinner className="h-3.5 w-3.5" />}
+                      <span>{addingSeatsId === evt.id ? 'Adding...' : 'Add seats'}</span>
                     </button>
                   </form>
 
@@ -471,10 +483,12 @@ export function AdminPage() {
 
                   <button
                     type="button"
+                    disabled={deletingId === evt.id}
                     onClick={() => handleDelete(evt)}
-                    className="btn-transition rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Delete
+                    {deletingId === evt.id && <Spinner className="h-3.5 w-3.5" />}
+                    <span>{deletingId === evt.id ? 'Deleting...' : 'Delete'}</span>
                   </button>
                 </div>
               </article>

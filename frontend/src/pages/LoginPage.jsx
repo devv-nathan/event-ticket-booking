@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Spinner } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
 
 export function LoginPage() {
@@ -92,9 +93,10 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-transition w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-transition inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? 'Signing in...' : 'Sign in'}
+            {submitting && <Spinner className="h-4 w-4" />}
+            <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
           </button>
         </form>
 
