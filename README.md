@@ -1,4 +1,4 @@
-# Event Ticket Booking System
+# Showbyte — Event Ticket Booking System
 
 A full-stack Event Ticket Booking System built using Test-Driven Development (TDD), FastAPI, SQLAlchemy, and a React + Tailwind CSS single-page application.
 
@@ -171,6 +171,7 @@ TOTAL                               811     32    96%
 - **Phase 3 (Bookings, Seat Inventory & Cancellations)**: Used Antigravity to write Red tests (`tests/test_bookings.py`) including a 10-thread last-seat race test, diagnose SQLite read-to-write lock-upgrade deadlocks (`BEGIN IMMEDIATE` vs WAL + clearing read snapshots before conditional `UPDATE`), implement atomic booking/cancellation/add-seats transactions, and verify 20/20 consecutive concurrency stress runs.
 - **Phase 4 (React + Tailwind v4 SPA)**: Used Antigravity to configure FastAPI CORS (`test_cors.py`), verify the official Tailwind CSS v4 `@tailwindcss/vite` setup, and implement the frontend in 6 Red-Green vertical slices (price/date helpers, auth/route guards, upcoming events & search, ticket booking limits, My Bookings cancellation visibility, and Admin Console without `seats_available` on edit), plus extend GitHub Actions CI with `npm ci`, `npm test`, and `npm run build`.
 - **Phase 5 (Security Hardening & Deploy Prep)**: Used Antigravity to add Red-Green tests and implementations for IP login rate limiting (`429`), security response headers, production `JWT_SECRET_KEY` startup validation, Postgres URL normalization (`psycopg`), empty-DB startup seeding verification, `vercel.json` SPA rewrites, dependency audits (`pip-audit` & `npm audit`), and `pytest-cov` reporting.
+- **UI Polish Pass (Showbyte)**: Used Antigravity with the Hallmark design guidelines to rename the application to Showbyte, replace stock utility colors with a cohesive OKLCH palette and `:focus-visible` ring system in `index.css`, add `animate-pulse` skeleton cards, inline SVG action spinners, modal Escape/focus handling, and the >4s cold-start server wake-up notice.
 
 ### Reflection on AI Impact
 - AI accelerated initial setup, dependency curation, and CI configuration while preserving strict Red-Green-Refactor discipline—writing and verifying failing tests before adding production code. All generated files, dependency versions, and test outputs were directly inspected and executed locally.

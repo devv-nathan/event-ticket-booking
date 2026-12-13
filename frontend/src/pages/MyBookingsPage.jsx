@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Spinner } from '../components/Icons'
+import { CalendarIcon, MapPinIcon, Spinner, TicketIcon } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
 import { BookingSkeletonList } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
@@ -50,30 +50,26 @@ export function MyBookingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <section className="mb-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">My Bookings</h1>
-          <p className="mt-1 text-sm text-slate-600">
+        <section className="mb-6">
+          <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--color-ink)' }}>
+            My Bookings
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
             Review your reservations and cancel confirmed tickets before an event begins.
           </p>
         </section>
 
         {notice && (
-          <div
-            role="status"
-            className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-          >
+          <div role="status" className="alert-success mb-6">
             {notice}
           </div>
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
+          <div role="alert" className="alert-error mb-6">
             {error}
           </div>
         )}
@@ -81,14 +77,23 @@ export function MyBookingsPage() {
         {loading ? (
           <BookingSkeletonList />
         ) : bookings.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center">
-            <p className="text-base font-semibold text-slate-700">No bookings yet</p>
-            <p className="mt-1 text-sm text-slate-500">
+          <div
+            className="rounded-xl border border-dashed px-6 py-12 text-center"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-muted)',
+            }}
+          >
+            <TicketIcon className="mx-auto h-8 w-8" />
+            <p className="mt-3 text-base font-semibold" style={{ color: 'var(--color-ink)' }}>
+              No bookings yet
+            </p>
+            <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
               Head over to the events dashboard to reserve tickets.
             </p>
             <Link
               to="/"
-              className="btn-transition mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="btn-primary mt-4 inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold"
             >
               Browse Events
             </Link>
@@ -102,35 +107,55 @@ export function MyBookingsPage() {
               return (
                 <article
                   key={booking.id}
-                  className="card-interactive flex flex-col justify-between gap-4 rounded-2xl p-5 shadow-xs sm:flex-row sm:items-center"
+                  className="card-interactive flex flex-col justify-between gap-4 rounded-xl p-5 sm:flex-row sm:items-center"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-medium text-slate-500">
+                      <span className="font-mono text-xs font-medium" style={{ color: 'var(--color-ink-2)' }}>
                         {booking.event.event_code}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                        className="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
+                        style={
                           booking.status === 'confirmed'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-slate-200 text-slate-700'
-                        }`}
+                            ? {
+                                backgroundColor: 'var(--color-success-bg)',
+                                color: 'var(--color-success-ink)',
+                              }
+                            : {
+                                backgroundColor: 'var(--color-paper-2)',
+                                color: 'var(--color-ink-2)',
+                              }
+                        }
                       >
                         {booking.status}
                       </span>
                     </div>
 
-                    <h2 className="mt-2 text-lg font-bold text-slate-900">{booking.event.name}</h2>
-                    <p className="text-sm text-slate-600">
-                      {booking.event.venue} • {formatDateTime(booking.event.date_time)}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Booked on {formatDateTime(booking.booked_at)} • {booking.tickets} ticket(s)
-                    </p>
+                    <h2 className="mt-2 text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
+                      {booking.event.name}
+                    </h2>
+
+                    <dl className="mt-2 space-y-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+                      <div className="flex items-center gap-2">
+                        <MapPinIcon className="h-4 w-4 shrink-0" />
+                        <dd>{booking.event.venue}</dd>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <CalendarIcon className="h-4 w-4 shrink-0" />
+                        <dd className="tabular-nums">Starts {formatDateTime(booking.event.date_time)}</dd>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <TicketIcon className="h-4 w-4 shrink-0" />
+                        <dd className="tabular-nums">
+                          {booking.tickets} ticket(s) reserved on {formatDateTime(booking.booked_at)}
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
 
                   <div className="flex flex-col items-start gap-2 sm:items-end">
-                    <p className="text-xl font-extrabold text-slate-900">
+                    <p className="tabular-nums text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
                       {formatPaise(booking.total_price)}
                     </p>
                     {canCancel && (
@@ -138,7 +163,7 @@ export function MyBookingsPage() {
                         type="button"
                         disabled={cancellingId === booking.id}
                         onClick={() => handleCancel(booking.id)}
-                        className="btn-transition inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn-danger inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold"
                       >
                         {cancellingId === booking.id && <Spinner className="h-4 w-4" />}
                         <span>{cancellingId === booking.id ? 'Cancelling...' : 'Cancel booking'}</span>

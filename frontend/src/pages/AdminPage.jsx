@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Spinner } from '../components/Icons'
+import { CalendarIcon, MapPinIcon, Spinner, TicketIcon } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
 import { EventSkeletonGrid } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
-import { EVENT_CATEGORIES } from '../utils/categories'
+import { CATEGORY_BADGE_STYLES, EVENT_CATEGORIES } from '../utils/categories'
 import { formatDateTime, localInputToUtcIso, utcIsoToLocalInput } from '../utils/date'
 import { formatPaise, paiseToRupeesText, parseRupeesToPaise } from '../utils/price'
 
@@ -21,10 +21,7 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <label
-          htmlFor={`${idPrefix}-event-code`}
-          className="block text-sm font-medium text-slate-700"
-        >
+        <label htmlFor={`${idPrefix}-event-code`} className="field-label">
           Event code
         </label>
         <input
@@ -34,12 +31,12 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
           value={form.event_code}
           onChange={(e) => onChange('event_code', e.target.value)}
           placeholder="CONF-2026"
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+          className="field-input mt-1"
         />
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-name`} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={`${idPrefix}-name`} className="field-label">
           Event name
         </label>
         <input
@@ -49,12 +46,12 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
           value={form.name}
           onChange={(e) => onChange('name', e.target.value)}
           placeholder="Tech Summit"
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+          className="field-input mt-1"
         />
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-venue`} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={`${idPrefix}-venue`} className="field-label">
           Venue
         </label>
         <input
@@ -64,19 +61,19 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
           value={form.venue}
           onChange={(e) => onChange('venue', e.target.value)}
           placeholder="Main Convention Hall"
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+          className="field-input mt-1"
         />
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-category`} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={`${idPrefix}-category`} className="field-label">
           Category
         </label>
         <select
           id={`${idPrefix}-category`}
           value={form.category}
           onChange={(e) => onChange('category', e.target.value)}
-          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm capitalize focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+          className="field-input mt-1 capitalize"
         >
           {EVENT_CATEGORIES.map((cat) => (
             <option key={cat} value={cat}>
@@ -87,7 +84,7 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-datetime`} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={`${idPrefix}-datetime`} className="field-label">
           Date and time
         </label>
         <input
@@ -96,12 +93,12 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
           required
           value={form.date_time}
           onChange={(e) => onChange('date_time', e.target.value)}
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+          className="field-input mt-1 tabular-nums"
         />
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-price`} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={`${idPrefix}-price`} className="field-label">
           Ticket price (₹)
         </label>
         <input
@@ -112,13 +109,13 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
           value={form.ticket_price_text}
           onChange={(e) => onChange('ticket_price_text', e.target.value)}
           placeholder="499.00"
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+          className="field-input mt-1 tabular-nums"
         />
       </div>
 
       {includeSeats && (
         <div>
-          <label htmlFor={`${idPrefix}-seats`} className="block text-sm font-medium text-slate-700">
+          <label htmlFor={`${idPrefix}-seats`} className="field-label">
             Initial seats
           </label>
           <input
@@ -130,7 +127,7 @@ function EventFormFields({ form, onChange, idPrefix, includeSeats }) {
             value={form.seats_available_text}
             onChange={(e) => onChange('seats_available_text', e.target.value)}
             placeholder="100"
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            className="field-input mt-1 tabular-nums"
           />
         </div>
       )}
@@ -323,36 +320,34 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <section className="mb-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Admin Console</h1>
-          <p className="mt-1 text-sm text-slate-600">
+        <section className="mb-6">
+          <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--color-ink)' }}>
+            Admin Console
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
             Create upcoming events, update event details, add seat inventory, or remove unbooked events.
           </p>
         </section>
 
         {notice && (
-          <div
-            role="status"
-            className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-          >
+          <div role="status" className="alert-success mb-6">
             {notice}
           </div>
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
+          <div role="alert" className="alert-error mb-6">
             {error}
           </div>
         )}
 
-        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="mb-4 text-lg font-bold text-slate-900">Create New Event</h2>
+        <section className="surface-panel mb-8 rounded-xl p-6">
+          <h2 className="mb-4 text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
+            Create New Event
+          </h2>
           <form noValidate onSubmit={handleCreateSubmit} className="space-y-4">
             <EventFormFields
               form={createForm}
@@ -363,7 +358,7 @@ export function AdminPage() {
             <button
               type="submit"
               disabled={creating}
-              className="btn-transition inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
             >
               {creating && <Spinner className="h-4 w-4" />}
               <span>{creating ? 'Creating...' : 'Create event'}</span>
@@ -372,16 +367,21 @@ export function AdminPage() {
         </section>
 
         {editingEventId !== null && editForm && (
-          <section className="mb-8 rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">Edit Event</h2>
+          <section
+            className="surface-panel mb-8 rounded-xl p-6 shadow-sm"
+            style={{ borderColor: 'var(--color-accent)' }}
+          >
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
+                Edit Event
+              </h2>
               <button
                 type="button"
                 onClick={() => {
                   setEditingEventId(null)
                   setEditForm(null)
                 }}
-                className="text-sm font-medium text-slate-600 hover:text-slate-900"
+                className="btn-secondary rounded-lg px-3 py-1.5 text-sm font-medium"
               >
                 Cancel edit
               </button>
@@ -401,7 +401,7 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="btn-transition inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
               >
                 {savingEdit && <Spinner className="h-4 w-4" />}
                 <span>{savingEdit ? 'Saving...' : 'Save changes'}</span>
@@ -411,88 +411,115 @@ export function AdminPage() {
         )}
 
         <section className="space-y-4">
-          <h2 className="text-xl font-bold text-slate-900">Manage Upcoming Events</h2>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
+            Manage Upcoming Events
+          </h2>
           {loading ? (
             <EventSkeletonGrid count={3} />
           ) : events.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-10 text-center text-sm text-slate-500">
-              No upcoming events yet. Create one above.
+            <div
+              className="rounded-xl border border-dashed px-6 py-10 text-center"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-muted)',
+              }}
+            >
+              <TicketIcon className="mx-auto h-7 w-7" />
+              <p className="mt-2 text-sm font-medium" style={{ color: 'var(--color-ink-2)' }}>
+                No upcoming events yet. Create one above to open bookings.
+              </p>
             </div>
           ) : (
-            events.map((evt) => (
-              <article
-                key={evt.id}
-                className="card-interactive flex flex-col justify-between gap-4 rounded-2xl p-5 shadow-xs lg:flex-row lg:items-center"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-indigo-600">
-                      {evt.event_code}
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
-                      {evt.category}
-                    </span>
+            events.map((evt) => {
+              const badgeStyle = CATEGORY_BADGE_STYLES[evt.category] || CATEGORY_BADGE_STYLES.other
+              return (
+                <article
+                  key={evt.id}
+                  className="card-interactive flex flex-col justify-between gap-4 rounded-xl p-5 lg:flex-row lg:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold" style={{ color: 'var(--color-accent)' }}>
+                        {evt.event_code}
+                      </span>
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
+                        style={badgeStyle}
+                      >
+                        {evt.category}
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
+                      {evt.name}
+                    </h3>
+                    <dl className="mt-1.5 space-y-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+                      <div className="flex items-center gap-2">
+                        <MapPinIcon className="h-4 w-4 shrink-0" />
+                        <dd>{evt.venue}</dd>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <CalendarIcon className="h-4 w-4 shrink-0" />
+                        <dd className="tabular-nums">{formatDateTime(evt.date_time)}</dd>
+                      </div>
+                    </dl>
+                    <div className="tabular-nums mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>
+                      <span>{formatPaise(evt.ticket_price)}</span>
+                      <span style={{ color: 'var(--color-ink-2)' }}>{evt.seats_available} seats available</span>
+                    </div>
                   </div>
-                  <h3 className="mt-1 text-lg font-bold text-slate-900">{evt.name}</h3>
-                  <p className="text-sm text-slate-600">
-                    {evt.venue} • {formatDateTime(evt.date_time)}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-slate-800">
-                    {formatPaise(evt.ticket_price)} • {evt.seats_available} seats available
-                  </p>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <form
-                    noValidate
-                    onSubmit={(e) => handleAddSeats(e, evt)}
-                    className="flex items-center gap-2"
-                  >
-                    <label htmlFor={`add-seats-${evt.id}`} className="sr-only">
-                      Add seats for {evt.event_code}
-                    </label>
-                    <input
-                      id={`add-seats-${evt.id}`}
-                      type="number"
-                      min={1}
-                      step={1}
-                      value={seatInputs[evt.id] || ''}
-                      onChange={(e) =>
-                        setSeatInputs((prev) => ({ ...prev, [evt.id]: e.target.value }))
-                      }
-                      placeholder="Seats"
-                      className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={addingSeatsId === evt.id}
-                      className="btn-transition inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <form
+                      noValidate
+                      onSubmit={(e) => handleAddSeats(e, evt)}
+                      className="flex items-center gap-2"
                     >
-                      {addingSeatsId === evt.id && <Spinner className="h-3.5 w-3.5" />}
-                      <span>{addingSeatsId === evt.id ? 'Adding...' : 'Add seats'}</span>
+                      <label htmlFor={`add-seats-${evt.id}`} className="sr-only">
+                        Add seats for {evt.event_code}
+                      </label>
+                      <input
+                        id={`add-seats-${evt.id}`}
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={seatInputs[evt.id] || ''}
+                        onChange={(e) =>
+                          setSeatInputs((prev) => ({ ...prev, [evt.id]: e.target.value }))
+                        }
+                        placeholder="Seats"
+                        className="field-input w-24 tabular-nums"
+                      />
+                      <button
+                        type="submit"
+                        disabled={addingSeatsId === evt.id}
+                        className="btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold"
+                      >
+                        {addingSeatsId === evt.id && <Spinner className="h-3.5 w-3.5" />}
+                        <span>{addingSeatsId === evt.id ? 'Adding...' : 'Add seats'}</span>
+                      </button>
+                    </form>
+
+                    <button
+                      type="button"
+                      onClick={() => startEditing(evt)}
+                      className="btn-secondary whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium"
+                    >
+                      Edit
                     </button>
-                  </form>
 
-                  <button
-                    type="button"
-                    onClick={() => startEditing(evt)}
-                    className="btn-transition rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={deletingId === evt.id}
-                    onClick={() => handleDelete(evt)}
-                    className="btn-transition inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {deletingId === evt.id && <Spinner className="h-3.5 w-3.5" />}
-                    <span>{deletingId === evt.id ? 'Deleting...' : 'Delete'}</span>
-                  </button>
-                </div>
-              </article>
-            ))
+                    <button
+                      type="button"
+                      disabled={deletingId === evt.id}
+                      onClick={() => handleDelete(evt)}
+                      className="btn-danger inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold"
+                    >
+                      {deletingId === evt.id && <Spinner className="h-3.5 w-3.5" />}
+                      <span>{deletingId === evt.id ? 'Deleting...' : 'Delete'}</span>
+                    </button>
+                  </div>
+                </article>
+              )
+            })
           )}
         </section>
       </main>

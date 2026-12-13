@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookTicketModal } from '../components/BookTicketModal'
 import { EventCard } from '../components/EventCard'
+import { TicketIcon } from '../components/Icons'
 import { Navbar } from '../components/Navbar'
 import { EventSkeletonGrid } from '../components/Skeletons'
 import { useAuth } from '../context/AuthContext'
@@ -110,20 +111,22 @@ export function EventsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="app-shell">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <section className="mb-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Upcoming Events</h1>
-          <p className="mt-1 text-sm text-slate-600">
+        <section className="mb-6">
+          <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--color-ink)' }}>
+            Upcoming Events
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
             Explore live concerts, conferences, sports, and theatre events open for booking.
           </p>
         </section>
 
-        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <section className="surface-panel mb-8 rounded-xl p-5">
           <form onSubmit={handleSearchSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label htmlFor="filter-name" className="block text-xs font-semibold uppercase text-slate-600">
+              <label htmlFor="filter-name" className="field-label">
                 Search name
               </label>
               <input
@@ -131,13 +134,13 @@ export function EventsPage() {
                 type="text"
                 value={filters.name}
                 onChange={(e) => handleFilterChange('name', e.target.value)}
-                placeholder="e.g. Rock, Summit"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                placeholder="Rock, Summit"
+                className="field-input mt-1"
               />
             </div>
 
             <div>
-              <label htmlFor="filter-venue" className="block text-xs font-semibold uppercase text-slate-600">
+              <label htmlFor="filter-venue" className="field-label">
                 Venue
               </label>
               <input
@@ -146,19 +149,19 @@ export function EventsPage() {
                 value={filters.venue}
                 onChange={(e) => handleFilterChange('venue', e.target.value)}
                 placeholder="City or hall"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                className="field-input mt-1"
               />
             </div>
 
             <div>
-              <label htmlFor="filter-category" className="block text-xs font-semibold uppercase text-slate-600">
+              <label htmlFor="filter-category" className="field-label">
                 Category
               </label>
               <select
                 id="filter-category"
                 value={filters.category}
                 onChange={(e) => handleFilterChange('category', e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm capitalize focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                className="field-input mt-1 capitalize"
               >
                 <option value="">All categories</option>
                 {EVENT_CATEGORIES.map((cat) => (
@@ -171,7 +174,7 @@ export function EventsPage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="filter-min-price" className="block text-xs font-semibold uppercase text-slate-600">
+                <label htmlFor="filter-min-price" className="field-label">
                   Min price (₹)
                 </label>
                 <input
@@ -181,11 +184,11 @@ export function EventsPage() {
                   value={filters.min_price}
                   onChange={(e) => handleFilterChange('min_price', e.target.value)}
                   placeholder="0"
-                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                  className="field-input mt-1 tabular-nums"
                 />
               </div>
               <div>
-                <label htmlFor="filter-max-price" className="block text-xs font-semibold uppercase text-slate-600">
+                <label htmlFor="filter-max-price" className="field-label">
                   Max price (₹)
                 </label>
                 <input
@@ -195,13 +198,13 @@ export function EventsPage() {
                   value={filters.max_price}
                   onChange={(e) => handleFilterChange('max_price', e.target.value)}
                   placeholder="5000"
-                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                  className="field-input mt-1 tabular-nums"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="filter-start-date" className="block text-xs font-semibold uppercase text-slate-600">
+              <label htmlFor="filter-start-date" className="field-label">
                 From date
               </label>
               <input
@@ -209,12 +212,12 @@ export function EventsPage() {
                 type="date"
                 value={filters.start_date}
                 onChange={(e) => handleFilterChange('start_date', e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                className="field-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="filter-end-date" className="block text-xs font-semibold uppercase text-slate-600">
+              <label htmlFor="filter-end-date" className="field-label">
                 To date
               </label>
               <input
@@ -222,21 +225,21 @@ export function EventsPage() {
                 type="date"
                 value={filters.end_date}
                 onChange={(e) => handleFilterChange('end_date', e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                className="field-input mt-1 tabular-nums"
               />
             </div>
 
             <div className="flex items-end gap-2 sm:col-span-2">
               <button
                 type="submit"
-                className="btn-transition rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="btn-primary rounded-lg px-5 py-2 text-sm font-semibold"
               >
                 Search
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="btn-transition rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="btn-secondary rounded-lg px-4 py-2 text-sm font-medium"
               >
                 Reset
               </button>
@@ -247,20 +250,17 @@ export function EventsPage() {
         {bookingSuccess && (
           <div
             role="status"
-            className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+            className="alert-success mb-6 flex flex-wrap items-center justify-between gap-2"
           >
             <span>{bookingSuccess}</span>
-            <Link to="/bookings" className="font-semibold text-emerald-800 underline">
+            <Link to="/bookings" className="font-semibold underline">
               View My Bookings
             </Link>
           </div>
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
+          <div role="alert" className="alert-error mb-6">
             {error}
           </div>
         )}
@@ -268,11 +268,27 @@ export function EventsPage() {
         {loading ? (
           <EventSkeletonGrid />
         ) : events.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center">
-            <p className="text-base font-semibold text-slate-700">No upcoming events found</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Try adjusting your filters or check back later for new events.
+          <div
+            className="rounded-xl border border-dashed px-6 py-12 text-center"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-muted)',
+            }}
+          >
+            <TicketIcon className="mx-auto h-8 w-8" />
+            <p className="mt-3 text-base font-semibold" style={{ color: 'var(--color-ink)' }}>
+              No upcoming events found
             </p>
+            <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-2)' }}>
+              Adjust your search filters or reset them to browse everything available.
+            </p>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="btn-secondary mt-4 inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium"
+            >
+              Show all upcoming events
+            </button>
           </div>
         ) : (
           <section className="events-grid">
@@ -292,7 +308,7 @@ export function EventsPage() {
                     type="button"
                     disabled={bookDisabled}
                     onClick={() => setSelectedEvent(evt)}
-                    className="btn-transition w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                    className="btn-primary w-full rounded-lg px-4 py-2 text-sm font-semibold"
                   >
                     {buttonLabel}
                   </button>

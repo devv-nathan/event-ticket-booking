@@ -78,10 +78,9 @@ export function BookTicketModal({ event, onClose, onBooked }) {
       className="fixed inset-0 z-40 grid place-items-center bg-black/50 px-4 py-6"
     >
       <div
-        className="w-full max-w-md rounded-xl border p-6 shadow-xl"
+        className="w-full max-w-md rounded-xl p-6 shadow-xl"
         style={{
           backgroundColor: 'var(--color-surface)',
-          borderColor: 'var(--color-rule)',
           color: 'var(--color-ink)',
         }}
       >

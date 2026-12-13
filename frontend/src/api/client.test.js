@@ -8,8 +8,8 @@ describe('API client base URL configuration', () => {
   })
 
   it('uses VITE_API_BASE_URL without trailing slash and attaches it to requests', async () => {
-    vi.stubEnv('VITE_API_BASE_URL', 'https://api.stagepass.example.com/')
-    expect(getApiBaseUrl()).toBe('https://api.stagepass.example.com')
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.showbyte.example.com/')
+    expect(getApiBaseUrl()).toBe('https://api.showbyte.example.com')
 
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(JSON.stringify({ status: 'ok' }), {
@@ -19,6 +19,6 @@ describe('API client base URL configuration', () => {
     )
 
     await apiRequest('/health')
-    expect(fetchMock.mock.calls[0][0]).toBe('https://api.stagepass.example.com/health')
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.showbyte.example.com/health')
   })
 })
