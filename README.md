@@ -118,6 +118,47 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 - **Required Environment Variable**:
   - `VITE_API_BASE_URL`: Base URL of the deployed Render FastAPI service (without trailing slash).
 
+## Test report
+
+Backend test suite and coverage report (`pytest --cov=app --cov-report=term-missing -v`):
+
+```text
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.0-final-0 _______________
+
+Name                              Stmts   Miss  Cover   Missing
+---------------------------------------------------------------
+app\__init__.py                       0      0   100%
+app\core\__init__.py                  0      0   100%
+app\core\clock.py                     7      0   100%
+app\core\config.py                   39      0   100%
+app\core\database.py                 32      0   100%
+app\core\dependencies.py             28      0   100%
+app\core\rate_limit.py               34      6    82%   21, 29, 43-45, 48
+app\core\security.py                 16      0   100%
+app\core\seed.py                     23      0   100%
+app\main.py                          45      0   100%
+app\models\__init__.py                4      0   100%
+app\models\booking.py                15      0   100%
+app\models\event.py                  15      0   100%
+app\models\user.py                   12      0   100%
+app\routers\__init__.py               0      0   100%
+app\routers\auth.py                  28      0   100%
+app\routers\bookings.py              45      0   100%
+app\routers\events.py                78      4    95%   49, 56-58
+app\schemas\__init__.py               0      0   100%
+app\schemas\auth.py                  39      1    97%   18
+app\schemas\booking.py               41      0   100%
+app\schemas\event.py                103      5    95%   35, 42, 102, 118, 123
+app\services\__init__.py              0      0   100%
+app\services\auth_service.py         31      3    90%   39-41
+app\services\booking_service.py      77      2    97%   167-168
+app\services\event_service.py        99     11    89%   63-65, 145, 147, 153-155, 176-178
+---------------------------------------------------------------
+TOTAL                               811     32    96%
+======================= 90 passed, 1 warning in 49.04s ========================
+```
+
 ## My AI Usage
 
 ### AI Tools Used
