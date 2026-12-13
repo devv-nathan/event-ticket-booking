@@ -79,7 +79,7 @@ export function AuthCardLayout() {
   return (
     <main
       ref={scopeRef}
-      className="app-shell flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6"
+      className="app-shell auth-ambient-shell flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6"
     >
       <section className="surface-panel w-full max-w-md rounded-2xl p-6 sm:p-8">
         <header className="text-center">
